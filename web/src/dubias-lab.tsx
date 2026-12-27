@@ -952,6 +952,7 @@ function JobDetail({
         <Glyph name="next" size={16} />
       </summary>
       <div className="probe-detail">
+        <span className="lab-sheets" aria-hidden="true" />
         <div className="probe-context lab-row">
           <span>{t("已调用 {n} 次", { n: job.calls })} · Codex CLI</span>
           {job.reply_id && /^[a-f\d]{32}$/.test(job.reply_id) && (

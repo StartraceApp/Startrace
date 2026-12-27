@@ -5,6 +5,7 @@ import { IdentityCheck } from "./identity-check";
 import type { Row } from "./main";
 
 const uiPaths = {
+  book: "M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1v14",
   copy: "M9 8h10a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H10a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1ZM4 15a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1",
   check: "m4 12 5 5L20 6",
   automatic: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z",
@@ -585,7 +586,7 @@ export function MatchPanel({
         )}
       </div>
       <OrbitArt
-        signature={home ? row.id : row.id + picked}
+        signature={row.id + picked}
         share={inferred && display?.percent != null ? display.percent / 100 : 0}
         focus={focus}
       />

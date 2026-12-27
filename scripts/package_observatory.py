@@ -84,7 +84,9 @@ FILES = {
         dubias-lab.tsx dubias-copy.ts dubias-lab.css number-comparison.tsx web-probe.tsx station.tsx station.css
         identity-check.tsx inference.tsx inference.css main.tsx match-report.css match-report.tsx monitor-copy.ts
         monitor-home.css monitor-home.tsx orbit.tsx plots.tsx preferences.css preferences.tsx reply-match.tsx
-        reply-record.ts report-copy.ts style.css theme.css theme.tsx workbench.css""",
+        reply-record.ts report-copy.ts style.css tokens.css theme.css theme.tsx workbench.css""",
+    "web/scripts": """design-check.mjs design-check.test.mjs design-verify.mjs
+        design-render.mjs design-fixtures.mjs design-popup.mjs""",
     "web/public": "amo-orbit.svg",
     "web/dist": "index.html amo-orbit.svg",
     "extension": """README.md build.mjs package.json pnpm-lock.yaml

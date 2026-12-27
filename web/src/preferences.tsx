@@ -284,6 +284,7 @@ export function QuickSetup({
       <div
         className={home ? "quick-setup qs-home" : "quick-setup"}
         aria-busy={running}
+        data-state={done ? (incomplete ? "partial" : "ready") : undefined}
       >
         <span className="qs-icon">
           <Glyph name={done && !incomplete ? "check" : "monitor"} size={24} />
@@ -406,7 +407,7 @@ export function QuickSetup({
                   )}
                 </p>
               )}
-              <p className="qs-cost">
+              <p className="qs-cost" data-retest={!!sys.auto_retest}>
                 {sys.auto_retest
                   ? s(
                       "之前授权的自动复测可能恢复，发题会消耗订阅额度。",
@@ -547,7 +548,14 @@ export function Preferences({
     let queued = 0;
     const update = () => {
       queued = 0;
-      const line = window.innerWidth < 800 ? 196 : 132;
+      // The dashboard may wrap as the viewport narrows or text grows.
+      // Match the browser's scrollIntoView offsets with a small rounding margin.
+      const root = document.documentElement;
+      const first = document.getElementById("pref-monitor");
+      const line =
+        (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) +
+        (first ? parseFloat(getComputedStyle(first).scrollMarginTop) : 0) +
+        2;
       const current = groups
         .filter(
           ([key]) =>
@@ -754,6 +762,7 @@ export function Preferences({
         aria-labelledby={"heading-" + id}
         tabIndex={-1}
         className="pref-block"
+        data-current={id === active || undefined}
       >
         {children}
       </div>
@@ -988,7 +997,7 @@ export function Preferences({
             </button>
           ))}
         </nav>
-        <div className="pref-aside-foot" role="status">
+        <div className="pref-aside-foot" role="status" data-pending={!!pending}>
           <Glyph name={pending ? "refresh" : "check"} size={15} />
           {pending
             ? t("正在处理…")
@@ -1021,7 +1030,7 @@ export function Preferences({
               <Glyph name={glyph} size={24} />
               <span>
                 {label}
-                <b>
+                <b key={value}>
                   <i />
                   {value}
                 </b>

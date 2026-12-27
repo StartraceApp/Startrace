@@ -4,6 +4,8 @@
 
 **[下载 Windows 版](https://github.com/StartraceApp/Startrace/releases/latest)** · 选择 `Startrace-Windows-v…zip`，完整解压后双击 **Install-AMO.cmd**。发行包已带面板和 34 款模型的指纹库。GitHub 自动生成的 Source code 是开发用源码。
 
+**已经安装 Windows 发行包**的用户可以直接打开 **数据与设置 → 外观与更新 → 应用更新 → 检查更新 → 更新并重启星鉴**。升级保留记录、设置和已有指纹库。升级后刷新已打开的面板。如果另装了浏览器扩展，在扩展管理页重新加载星鉴，再刷新目标标签页。源码目录和缺少发行清单的安装请看[更新与回滚](docs/updates.md)。
+
 - [模型体检站](docs/probes.md)支持一键全检和逐项检测。「数字指纹」默认用本机 Codex，选择模型即可自动发题、收答和评分。选择「其他网站」可测试自建或已获授权的聊天页。发题会消耗所选渠道的额度。
 - [闭卷题库](docs/gray-lab.md)可每周从公开来源更新通用题，更新不调用模型。一键灰测可修改待测型号，每次使用一次 Codex 订阅。也可粘贴答案离线评分。
 - 监控概览上的铃铛默认开启，点击切换静音。静音保留监测和记录，恢复后只提醒新事件。
@@ -73,9 +75,11 @@ Windows 可双击 **Check-ChatGPT.cmd** 做一次限时现场核查，或双击 
 
 替换示例路径和训练版本。样本不足时训练会明确拒绝。可用 .venv\Scripts\python.exe -m amo.ml activate VERSION --client chatgpt 切换已审阅版本。模型、客户端和推理设置需分别检查覆盖。若标识直接来自服务端，分类评估反映与报告标签的一致程度。
 
-## 本地交付包
+## 开发者打包
 
-在 dist 下可找到包含构建产物的源码包、可解压加载的扩展包以及 SHA256SUMS.txt。源码包不含运行时、依赖、用户数据库或模型权重。开发仓库可用项目 Python 执行 python -m experiments.verify 复验，再用 python scripts/package.py 重新打包。打包会读取 Git 跟踪清单，解压到临时目录验证服务和扩展。
+Windows 发行包使用 `scripts/package_observatory.py` 构建，包含启动脚本、预构建面板、扩展、预置指纹库和供更新器校验的发行清单。详细步骤见[发布与更新说明](docs/updates.md)。前端开发与截图检查见[设计规范](https://github.com/StartraceApp/Startrace/blob/main/DESIGN.md)。
+
+开发者需要单独的源码包、扩展包和 SHA256SUMS.txt 时，可执行 `python scripts/package.py`。此脚本读取 Git 跟踪清单，在临时目录验证服务和扩展。普通安装与应用内升级请使用上方 Windows 发行包。
 
 ## 运维
 
@@ -92,7 +96,7 @@ pnpm --dir extension test
 .venv\Scripts\python.exe extension\tests\backend.py
 ~~~
 
-数据库迁移随启动执行。备份命令仅覆盖数据库，另行保存运行目录下的 models 目录以便恢复训练产物。升级前停止观察器并备份，重新安装锁定依赖、重建扩展、在浏览器重新加载，再执行 doctor 和回放。发现格式变化时记录解析缺口，先用脱敏样本补回归测试，再发布适配器。当前采用本地版本更新。
+数据库迁移随启动执行。备份命令仅覆盖数据库，另行保存运行目录下的 models 目录以便恢复训练产物。手动升级源码目录前，停止观察器并备份，保留本地修改。更新源码后安装锁定依赖、重建面板和扩展，再执行 doctor 和回放。使用扩展时在浏览器重新加载。发现格式变化时记录解析缺口，先用脱敏样本补回归测试，再发布适配器。
 
 基础安装使用 uv.lock 和两个 pnpm-lock.yaml。完整研究依赖可用 uv sync --locked --extra experiments --extra semantic 安装。设置 AMO_ENCODER_DIR 指向兼容的本地 ONNX 模型目录后重启服务。默认关闭语义向量持久化。中文语义归因需要适合中文的编码器和独立校准。
 

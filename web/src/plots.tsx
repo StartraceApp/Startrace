@@ -64,7 +64,7 @@ export function Chart({
       const text = token("--muted");
       const line = token("--line");
       const accent = token("--accent");
-      const dark = root.dataset.theme === "dark";
+      const radius = parseFloat(token("--radius-medium"));
       const axis = (value: Obj, grid: boolean) => ({
         ...value,
         nameTextStyle: { color: text },
@@ -76,14 +76,14 @@ export function Chart({
       chart.setOption(
         {
           animation: first && !motion.matches,
-          animationDuration: 570,
+          animationDuration: parseFloat(token("--motion-reveal")),
           animationEasing: "cubicOut",
-          color: dark
-            ? [accent, "#b1b4ff", "#7bd3c4", "#e39baa", "#a6c6ea"]
-            : [accent, "#625aa9", "#167461", "#bc475d", "#39679f"],
+          color: [accent, token("--chart-secondary"), token("--chart-tertiary"), token("--chart-fourth"), token("--chart-fifth")],
           textStyle: { color: text, fontFamily: css.fontFamily },
           tooltip: {
-            trigger: "item", renderMode: "richText", confine: true,
+            trigger: option.xAxis?.type === "time" ? "axis" : "item",
+            axisPointer: { lineStyle: { color: text, type: "dashed" }, snap: true },
+            renderMode: "richText", confine: true,
             backgroundColor: token("--panel"), borderColor: line,
             textStyle: { color: token("--ink") },
           },
@@ -92,14 +92,18 @@ export function Chart({
           ...(option.xAxis && { xAxis: axis(option.xAxis, false) }),
           ...(option.yAxis && { yAxis: axis(option.yAxis, !option.visualMap) }),
           ...(option.visualMap && { visualMap: {
-            ...option.visualMap, inRange: { color: [token("--bg"), dark ? "#995121" : "#ffa566"] },
+            ...option.visualMap, inRange: { color: [token("--bg"), token("--heatmap-max")] },
           } }),
           series: option.series.map((series: Obj) => {
             if (series.type === "heatmap") return { ...series, label: { show: true, color: token("--ink") } };
-            if (series.type === "bar") return { ...series, itemStyle: { borderRadius: [4, 4, 0, 0] } };
+            if (series.type === "bar") return { ...series, itemStyle: { borderRadius: [radius, radius, 0, 0] } };
             if (series.type === "radar") return { ...series, areaStyle: { opacity: 0.09 }, symbolSize: 4 };
             if (series.type === "scatter") return { ...series, symbolSize: 8 };
-            return { ...series, symbol: "circle", symbolSize: 5, lineStyle: { width: 2 } };
+            return {
+              ...series, symbol: "circle", symbolSize: 6, lineStyle: { width: 2 },
+              itemStyle: { borderWidth: 1, borderColor: token("--panel") },
+              ...(option.series.length === 1 && series.type === "line" && { areaStyle: { opacity: .065 } }),
+            };
           }),
           ...(option.legend
             ? {

@@ -18,6 +18,8 @@ const key = "amo.appearance";
 const defaults: Times = { light: "07:00", dark: "19:00" };
 const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const forcedColors = matchMedia("(forced-colors: active)");
 const root = document.documentElement;
 
 function preferences(): Preferences {
@@ -73,30 +75,32 @@ function paint(tone: Tone) {
   if (
     !document.startViewTransition ||
     document.hidden ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
+    reduceMotion.matches ||
+    forcedColors.matches
   ) {
     root.dataset.theme = tone;
     return;
   }
-  const button = document
-    .querySelector(".theme-picker input:checked")
-    ?.getBoundingClientRect();
-  const x = button ? button.left + button.width / 2 : innerWidth * 0.85;
-  const y = button ? button.top + button.height / 2 : 0;
-  const reach = Math.hypot(
-    Math.max(x, innerWidth - x),
-    Math.max(y, innerHeight - y),
-  );
-  root.style.setProperty("--theme-origin", x + "px " + y + "px");
-  root.style.setProperty("--theme-reach", Math.ceil(reach + 90) + "px");
   root.dataset.themeChanging = "";
-  const transition: ViewTransition = document.startViewTransition(() => {
-    if (wave === transition) root.dataset.theme = tone;
-  });
+  let transition: ViewTransition;
+  try {
+    transition = document.startViewTransition(() => {
+      if (wave === transition) root.dataset.theme = tone;
+    });
+  } catch {
+    delete root.dataset.themeChanging;
+    root.dataset.theme = tone;
+    return;
+  }
   wave = transition;
+  const skip = () => transition.skipTransition();
+  reduceMotion.addEventListener("change", skip, { once: true });
+  forcedColors.addEventListener("change", skip, { once: true });
   // A quick second click or a backgrounded document can skip a transition.
   void transition.ready.catch(() => {});
   void transition.finished.then(() => {
+    reduceMotion.removeEventListener("change", skip);
+    forcedColors.removeEventListener("change", skip);
     if (wave !== transition) return;
     wave = undefined;
     delete root.dataset.themeChanging;
@@ -183,6 +187,20 @@ export function ThemePicker() {
       aria-label={t("外观模式")}
       data-mode={prefs.mode}
     >
+      {/* Threshold only the two moving lobes. Text, icons and hit areas stay crisp. */}
+      <span className="theme-fluid" aria-hidden="true">
+        <svg width="0" height="0" focusable="false">
+          <defs>
+            <filter id="theme-merge" colorInterpolationFilters="sRGB">
+              <feGaussianBlur stdDeviation="2.6" />
+              <feColorMatrix
+                type="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7"
+              />
+            </filter>
+          </defs>
+        </svg>
+      </span>
       {modes.map(([mode, icon, name, short]) => (
         <label
           key={mode}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "星鉴 · Startrace",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "经授权后，在本机分析可见回复与模型报告，逐条展示证据。",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "scripting"],

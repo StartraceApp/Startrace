@@ -238,6 +238,7 @@ export function HookReview({
   return (
     <dialog
       className="hook-guide"
+      data-verified={verified}
       ref={dialog}
       aria-labelledby="hook-title"
       onCancel={(e) => {
@@ -326,7 +327,7 @@ export function HookReview({
               )}
             </div>
             {result && (
-              <span className="hg-state" data-state={result[k]}>
+              <span className="hg-state" key={result[k]} data-state={result[k]}>
                 {names[result[k]]}
               </span>
             )}

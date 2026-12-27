@@ -4,24 +4,28 @@
   overflow-wrap: anywhere;
 }
 
+.reply-document > .model-inventory {
+  margin-bottom: var(--space-12);
+}
+
 .reply-document .model-inventory details {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-xlarge);
   box-shadow: var(--shadow);
-  padding: 0.95rem clamp(1rem, 3vw, 1.6rem);
-  margin-top: 1rem;
+  padding: var(--space-16) var(--panel-pad);
+  margin-top: var(--space-16);
 }
 
 .model-inventory summary {
   font-weight: 600;
-  line-height: 1.8;
+  line-height: var(--leading-prose);
 }
 
 .model-inventory summary small {
   display: inline-block;
   white-space: nowrap;
-  margin-inline-start: 6px;
+  margin-inline-start: var(--space-6);
   font-weight: 400;
 }
 
@@ -31,23 +35,23 @@
 }
 
 .inventory-note {
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 
 .model-inventory .inventory-daily {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: var(--space-4) var(--space-16);
   max-width: none;
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
 }
 
 .inventory-audit {
-  padding: 0 0 10px;
-  margin-bottom: 18px;
+  padding: 0 0 var(--space-10);
+  margin-bottom: var(--space-16);
   border-bottom: 1px solid var(--line);
-  font-size: 14px;
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -56,11 +60,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 20px;
+  gap: var(--space-4) var(--space-20);
 }
 
 .inventory-audit .audit-heading h3 {
-  font-size: 15px;
+  font-size: var(--type-body);
   margin: 0;
 }
 
@@ -70,20 +74,20 @@
 
 .model-inventory .inventory-audit p {
   max-width: none;
-  margin-block: 6px;
+  margin-block: var(--space-6);
 }
 
 .inventory-audit .audit-ranks {
-  margin: 14px 0 10px;
-  max-width: 56rem;
+  margin: var(--space-12) 0 var(--space-10);
+  max-width: var(--table-wide);
 }
 
 .audit-ranks > div {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 3.25rem 4.5rem;
+  grid-template-columns: var(--field-sm) minmax(0, 1fr) var(--control-row) var(--field-xs);
   align-items: center;
-  gap: 12px;
-  min-height: 32px;
+  gap: var(--space-12);
+  min-height: var(--control-md);
 }
 
 .audit-ranks > div :is(span:last-of-type, strong) {
@@ -91,14 +95,14 @@
 }
 
 .audit-ranks strong {
-  font-size: 18px;
+  font-size: var(--type-strong);
   font-weight: 600;
 }
 
 .inventory-audit .audit-ranks progress {
   width: 100%;
   min-width: 0;
-  height: 7px;
+  height: var(--space-6);
 }
 
 .audit-ranks > div + div progress::-webkit-progress-value {
@@ -117,23 +121,23 @@
 
 .model-inventory .inventory-audit .audit-limit {
   color: var(--warn);
-  padding-inline-start: 10px;
+  padding-inline-start: var(--space-10);
   border-inline-start: 2px solid currentColor;
-  margin-block-start: 12px;
+  margin-block-start: var(--space-12);
 }
 
 .inventory-audit details {
   padding: 0;
   border: none;
-  margin: 6px 0 0;
+  margin: var(--space-6) 0 0;
 }
 
 .inventory-audit summary {
-  padding-block: 5px;
+  padding-block: var(--space-4);
 }
 
 :is(.audit-offset, .audit-balanced) {
-  margin-block: 16px;
+  margin-block: var(--space-16);
 }
 
 :is(.audit-offset, .audit-balanced) h4 {
@@ -149,8 +153,8 @@
 .inventory-audit ul {
   list-style: none;
   padding: 0;
-  margin: 0 0 10px;
-  max-height: 16rem;
+  margin: 0 0 var(--space-10);
+  max-height: var(--plot-md);
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -161,22 +165,22 @@
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) repeat(3, minmax(0, 1fr));
   align-items: baseline;
-  gap: 4px 12px;
+  gap: var(--space-4) var(--space-12);
   border-bottom: 1px solid var(--line);
-  padding-block: 8px;
+  padding-block: var(--space-8);
 }
 
 .inventory-audit li span,
 .inventory-audit .audit-trial span,
 .inventory-audit .audit-lengths span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .audit-trial small {
   display: block;
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 
 .audit-trial .audit-pending {
@@ -191,7 +195,7 @@
 .audit-trial b,
 .audit-lengths b {
   color: var(--ink);
-  margin-inline-start: 4px;
+  margin-inline-start: var(--space-4);
   font-weight: 600;
 }
 
@@ -199,7 +203,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 8px;
+  gap: var(--space-2) var(--space-8);
 }
 
 .audit-comparison b {
@@ -212,12 +216,12 @@
   font-style: normal;
 }
 
-@container (max-width: 800px) {
+@container (width <= 800px) {
   .inventory-audit .audit-trial,
   .inventory-audit .audit-lengths {
     display: flex;
     flex-wrap: wrap;
-    column-gap: 20px;
+    column-gap: var(--space-20);
   }
   .audit-trial strong,
   .audit-lengths strong {
@@ -225,7 +229,7 @@
   }
 }
 
-@container (max-width: 520px) {
+@container (width <= 520px) {
   .inventory-audit .audit-trial span,
   .inventory-audit .audit-lengths span {
     display: flex;
@@ -234,7 +238,7 @@
   }
 }
 
-@container (max-width: 680px) {
+@container (width <= 680px) {
   .inventory-audit .audit-heading small {
     margin-inline-start: 0;
   }
@@ -247,11 +251,11 @@
   }
 }
 
-@container (max-width: 400px) {
+@container (width <= 400px) {
   .audit-ranks > div {
     grid-template-columns: 1fr auto auto;
-    gap: 4px 12px;
-    margin-block: 10px;
+    gap: var(--space-4) var(--space-12);
+    margin-block: var(--space-10);
   }
   .audit-ranks progress {
     grid-row: 2;
@@ -263,13 +267,13 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 12px;
-  font-size: 14px;
+  gap: var(--space-8);
+  margin-block: var(--space-12);
+  font-size: var(--type-body);
 }
 
 .inventory-tools input {
-  flex: 1 1 14rem;
+  flex: 1 1 var(--column-lg);
   min-width: 0;
 }
 
@@ -279,7 +283,7 @@
 }
 
 .inventory-scroll {
-  max-height: min(52svh, 32rem);
+  max-height: min(52svh, var(--panel-wide));
   overflow: auto;
   scrollbar-width: thin;
 }
@@ -293,11 +297,13 @@
 
 .inventory-scroll thead th {
   position: sticky;
+  z-index: 1;
   top: 0;
+  box-shadow: 0 var(--stroke) var(--line);
 }
 
 .model-inventory table :is(th, td) {
-  padding: 9px 10px;
+  padding: var(--space-8) var(--space-10);
   font-variant-numeric: tabular-nums;
 }
 
@@ -312,9 +318,12 @@
 
 .inventory-scroll td small {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 
+.inventory-scroll tbody tr:is(:hover, :focus-within) > * {
+  background: var(--surface-wash);
+}
 .inventory-scroll [data-state="ready"] {
   color: var(--live);
 }
@@ -323,16 +332,16 @@
   color: var(--accent);
 }
 
-@container (max-width: 480px) {
+@container (width <= 480px) {
   .inventory-tools input {
     flex-basis: 100%;
   }
   .inventory-tools :is(input, select) {
-    min-height: 44px;
+    min-height: var(--control-touch);
   }
   .model-inventory table :is(th, td) {
-    padding: 8px 4px;
-    font-size: 13px;
+    padding: var(--space-8) var(--space-4);
+    font-size: var(--type-body);
   }
   .inventory-scroll tr > :nth-child(2) {
     width: 34%;
@@ -341,13 +350,13 @@
     width: 40%;
   }
   .inventory-scroll tr > :nth-child(3) {
-    width: 4.75rem;
+    width: var(--bar-height);
   }
 }
 
 .audit-channels {
-  margin-block: 12px 16px;
-  max-width: 56rem;
+  margin-block: var(--space-12) var(--space-16);
+  max-width: var(--table-wide);
 }
 
 .audit-channels h4 {
@@ -375,7 +384,7 @@
 }
 
 .audit-misses {
-  margin-block: 1rem;
+  margin-block: var(--space-16);
   overflow-wrap: anywhere;
 }
 
@@ -388,9 +397,9 @@
 .audit-misses > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 1rem;
+  gap: var(--space-2) var(--space-16);
   justify-content: space-between;
-  padding-block: 0.6rem;
+  padding-block: var(--space-10);
   border-bottom: 1px solid var(--line);
 }
 
@@ -402,12 +411,12 @@
   flex-basis: 100%;
 }
 
-@container (max-width: 500px) {
+@container (width <= 520px) {
   .audit-channels thead {
     position: absolute;
     clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
+    width: var(--stroke);
+    height: var(--stroke);
     overflow: hidden;
   }
 
@@ -430,7 +439,7 @@
   .audit-channels td::before {
     display: block;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--type-caption);
     font-weight: 400;
     content: attr(data-label);
   }

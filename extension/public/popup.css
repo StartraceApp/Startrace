@@ -2,97 +2,219 @@
   box-sizing: border-box;
 }
 body {
+  width: var(--panel-popup);
+  max-width: 100%;
   margin: 0;
-  width: 348px;
-  background: #f7faf9;
-  color: #172b2a;
-  font:
-    14px/1.6 system-ui,
-    sans-serif;
+  background: var(--panel);
+  color: var(--ink);
+  font: var(--type-body) / var(--leading-body) var(--font-ui);
+  overflow-wrap: anywhere;
 }
 header,
 footer {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-8);
 }
 header {
-  padding: 14px 20px;
-  background: #163c39;
-  color: white;
+  padding: var(--space-12) var(--space-20);
+  color: var(--instrument-ink);
+  background: linear-gradient(110deg, var(--instrument-bg) 55%, var(--instrument-glow));
+  border-bottom: var(--stroke) solid var(--instrument-border);
+  font-family: var(--display);
+  font-size: var(--type-strong);
+  letter-spacing: var(--tracking-title);
 }
 .mark {
-  font-size: 24px;
-  color: #80e7c2;
+  flex: none;
+  width: var(--icon-brand);
+  height: var(--icon-brand);
+  color: var(--instrument-accent);
 }
 main {
-  padding: 20px;
+  padding: var(--space-16) var(--space-20) var(--space-12);
+}
+h1,
+p {
+  margin: 0;
 }
 h1 {
-  margin: 0;
-  font-size: 20px;
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  font-size: var(--type-subtitle);
+  line-height: var(--leading-compact);
+  letter-spacing: var(--tracking-title);
+}
+h1::before {
+  content: "";
+  flex: none;
+  width: var(--space-8);
+  height: var(--space-8);
+  margin-inline-start: var(--space-2);
+  border-radius: 50%;
+  color: var(--muted);
+  background: currentColor;
+  box-shadow: 0 0 0 var(--space-4) color-mix(in srgb, currentColor 13%, transparent);
+}
+main:has(#disable:not([hidden])) h1::before { color: var(--live); }
+main:has(#pair:not([hidden])) h1::before { color: var(--accent); }
+#last, .check:has(#authorized) > span { text-wrap: balance; }
+#fields:not(:empty) {
+  font: var(--type-caption) / var(--leading-prose) var(--nums);
+  padding: var(--space-10) var(--space-12);
+  border-radius: var(--radius-large);
+  background: var(--bg);
 }
 p {
-  margin: 8px 0 14px;
-  color: #425c59;
-  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+p:not(:empty) {
+  margin-top: var(--space-8);
+}
+#pair,
+#consent,
+#notice:not(:empty),
+#error:not(:empty) {
+  margin-top: var(--space-12);
+}
+#pair {
+  border-top: var(--stroke) solid var(--line);
+  padding-top: var(--space-12);
+}
+#notice:not(:empty) {
+  padding: var(--space-8) var(--space-12);
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--radius-medium);
+}
+code {
+  font-family: var(--nums);
+  color: var(--soft-ink);
 }
 label {
   font-weight: 600;
 }
 .check {
   display: flex;
-  gap: 8px;
   align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+  border: var(--stroke) solid var(--line);
+  border-radius: var(--radius-large);
+  padding: var(--space-8) var(--space-10);
+  cursor: pointer;
   font-weight: 400;
+  text-wrap: pretty;
 }
-.check + .check {
-  margin-top: 12px;
+.check:has(:checked) {
+  border-color: var(--accent);
+  background: var(--soft);
 }
-input {
-  accent-color: #176957;
+.check:has(#questions) > span > span:not(:first-child) {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+.check:has(#authorized) { font-weight: 600; }
+.check span span {
+  display: inline-block;
+  max-width: 100%;
+}
+input[type="checkbox"] {
+  flex: none;
+  width: var(--icon-md);
+  height: var(--icon-md);
+  margin: var(--space-2) 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 input[type="password"],
 button {
   width: 100%;
-  padding: 10px;
-  border-radius: 7px;
+  min-height: var(--control-lg);
+  margin-top: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-large);
   font: inherit;
 }
 input[type="password"] {
-  border: 1px solid #93aca7;
+  border: var(--stroke) solid var(--muted);
+  background: var(--panel);
+  color: var(--ink);
 }
 button {
-  margin-top: 12px;
   border: 0;
-  color: white;
-  background: #156555;
+  color: var(--on-emphasis);
+  background: var(--emphasis);
   cursor: pointer;
   font-weight: 600;
 }
+button:not(#unpair):hover:enabled {
+  background: color-mix(in srgb, var(--emphasis) 85%, var(--panel));
+}
 button:disabled {
-  opacity: 0.5;
+  color: var(--muted);
+  background: var(--track);
   cursor: default;
 }
 footer {
   justify-content: space-between;
-  border-top: 1px solid #cedbd7;
-  padding-top: 12px;
+  flex-wrap: wrap;
+  margin-top: var(--space-16);
+  padding-top: var(--space-8);
+  border-top: var(--stroke) solid var(--line);
 }
 a,
-#unpair {
-  color: #155d51;
+#unpair:where(:not([hidden])) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-md);
+  color: var(--accent);
+  text-underline-offset: var(--space-4);
 }
+a {
+  text-decoration: none;
+  font-weight: 600;
+}
+a:hover { text-decoration: underline; }
 #unpair {
   background: transparent;
   width: auto;
   margin: 0;
-  padding: 4px;
+  padding: var(--space-4);
+  color: var(--muted);
+  font-weight: 400;
 }
+#unpair:hover,
 #error {
-  color: #9f3424;
+  color: var(--negative);
 }
 :focus-visible {
-  outline: 3px solid #1885b2;
-  outline-offset: 2px;
+  outline: var(--space-2) solid var(--accent);
+  outline-offset: var(--space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check,
+  button {
+    transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast), scale var(--motion-feedback) var(--ease-spring);
+  }
+  button:enabled:active { scale: .97 .94; }
+  .check:active { scale: .985; }
+  .check input:checked { animation: check-confirm var(--motion-feedback) var(--ease-spring); }
+  #pair:not([hidden]),
+  #consent:not([hidden]),
+  #disable:not([hidden]) {
+    animation: popup-state var(--motion-feedback) var(--ease);
+  }
+  @keyframes check-confirm { from { scale: .8; } }
+  @keyframes popup-state { from { translate: 0 var(--space-4); opacity: 0; } }
+}
+@media (pointer: coarse) {
+  a,
+  button,
+  #unpair,
+  .check,
+  input[type="password"] {
+    min-height: var(--control-touch);
+  }
 }

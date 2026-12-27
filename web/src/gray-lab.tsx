@@ -234,6 +234,7 @@ function QuickTest({
   }
   return (
     <div className="lab-prep lab-quick">
+      <span className="lab-sheets" aria-hidden="true" />
       <div>
         <div className="lab-meta">
           <span>{pack.target_model || t("通用题库")}</span>
@@ -655,6 +656,12 @@ export function GrayLab({ api, mode }: { api: LocalApi; mode: Mode }) {
     digits: "数字指纹",
     queue: "复测队列",
   } as const;
+  const modeIcons = {
+    station: "monitor",
+    knowledge: "book",
+    digits: "fingerprint",
+    queue: "history",
+  } as const;
   const select = (id: Mode) => {
     location.hash = paths[id];
   };
@@ -720,6 +727,7 @@ export function GrayLab({ api, mode }: { api: LocalApi; mode: Mode }) {
               aria-pressed={mode === id}
               onClick={() => select(id)}
             >
+              <Glyph name={modeIcons[id]} size={16} />
               {t(modes[id])}
             </button>
           ))}

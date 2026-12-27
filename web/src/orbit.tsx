@@ -65,8 +65,13 @@ function instrument(canvas: HTMLCanvasElement) {
   const count = 156;
   const angles = Array.from({ length: count + 1 }, (_, i) => {
     const a = (tau * i) / count;
-    return { a, x: cos(a), y: sin(a), sparkle: rand() };
+    return {
+      a, x: cos(a), y: sin(a), sparkle: rand(),
+      c2: cos(2*a), s2: sin(2*a), c3: cos(3*a), s3: sin(3*a),
+      c4: cos(4*a), s4: sin(4*a), offset: 0, lift: 0,
+    };
   });
+  const d = new Float32Array(2 * (count + 1));
   const glow = (
     x: number,
     y: number,
@@ -89,6 +94,7 @@ function instrument(canvas: HTMLCanvasElement) {
     share: number,
     key: number,
     highlighted: number,
+    scatter: number,
   ) => {
     const w = canvas.width,
       h = canvas.height;
@@ -138,7 +144,12 @@ function instrument(canvas: HTMLCanvasElement) {
     const glowAngle = -0.7 + 0.33 * sin(time * 0.5);
     const spin = time * 0.46 + key * 0.016 + mx * 0.38;
     const wave = time * 0.57 + key * 0.013 + my * 0.45;
-    const d = new Float32Array(2 * (count + 1));
+    // Cache the common harmonics once per angle instead of evaluating
+    // trigonometric functions for every vertex of every filament.
+    for (const p of angles) {
+      p.offset = 9 * cos(p.a + spin);
+      p.lift = 23 * sin(2 * p.a + wave);
+    }
     const ink = ctx.createLinearGradient(-190, -16, 135, 80);
     const colors = light
       ? ["#35478e", "#7358a6", "#c35542", "#d6400a", "#b7520e"]
@@ -149,24 +160,18 @@ function instrument(canvas: HTMLCanvasElement) {
       const { v, phase, radius, jitter } = strand;
       const width = 38 * radius;
       const sv = sin(v + wave);
+      const cb = cos(v + spin), sb = sin(v + spin);
+      const cw = cos(sv * .6 - wave), sw = sin(sv * .6 - wave);
+      const ch = cos(spin + sv), sh = sin(spin + sv);
       // Project the cross-section of a twisted torus, with perspective.
       ctx.beginPath();
       for (let i = 0; i <= count; i++) {
-        const { a, x, y } = angles[i];
-        const b = v + 2 * a + spin;
-        const u = cos(b),
-          z = sin(b);
-        const r =
-          130 +
-          width * u +
-          12 * sin(3 * a - wave + sv * 0.6) +
-          7 * sv +
-          9 * cos(a + spin);
-        const height =
-          (width + 14) * z +
-          23 * sin(2 * a + wave) +
-          8 * sin(4 * a + spin + sv) +
-          highlighted * 9 * u;
+        const p = angles[i];
+        const { x, y } = p;
+        const u = cb * p.c2 - sb * p.s2, z = sb * p.c2 + cb * p.s2;
+        const r = 130 + width * u + 12 * (p.s3 * cw + p.c3 * sw) + 7 * sv + p.offset;
+        const height = (width + 14) * z + p.lift +
+          8 * (p.s4 * ch + p.c4 * sh) + highlighted * 9 * u;
         const depth = r * y * 0.58 + height * 0.8;
         const s = 1 / (1 - depth / 1120);
         const px = (d[2 * i] = r * x * s);
@@ -184,6 +189,22 @@ function instrument(canvas: HTMLCanvasElement) {
         const j = (i + Math.floor(phase * count)) % count;
         const dot = 0.25 + angles[j].sparkle * jitter * 1.1;
         ctx.fillRect(d[2 * j], d[2 * j + 1], dot, dot);
+      }
+      // Dust is released from the projected filaments. The calibrated arc
+      // stays at the measured share throughout the transition.
+      if (scatter > 0 && scatter < 1) {
+        const t = 1 - (1 - scatter) ** 2;
+        const size = (1 + jitter * 2.2) * (1 - scatter * .7);
+        ctx.globalAlpha = .94 * sin(Math.PI * scatter) * (.5 + phase);
+        for (let i = 0; i < count; i += 26) {
+          const j = (i + Math.floor(phase * count)) % count;
+          const p = angles[j], distance = t * (22 + p.sparkle * 84);
+          ctx.fillRect(
+            d[2*j] + distance * (p.x - p.y * jitter),
+            d[2*j+1] + distance * (p.y * tilt + phase - .5),
+            size, size,
+          );
+        }
       }
       // Independent glints follow the actual projected trajectory.
       const f = ((phase + time * (0.039 + jitter * 0.046)) % 1) * count;
@@ -225,7 +246,7 @@ export function OrbitArt({ focus, signature = "", share = 0 }: Props) {
   const { locale } = useI18n();
   const ref = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(() => !matchMedia(media).matches);
-  const target = useRef({ share: 0, key: 0, running, on: false });
+  const target = useRef({ share: 0, key: 0, running, on: false, signature });
   const redraw = useRef<() => void>(() => {});
   useEffect(() => {
     const pref = matchMedia(media);
@@ -244,6 +265,7 @@ export function OrbitArt({ focus, signature = "", share = 0 }: Props) {
       key,
       running,
       on: !!focus,
+      signature,
     };
     redraw.current();
   }, [focus?.name, focus?.score, signature, running, share]);
@@ -261,10 +283,14 @@ export function OrbitArt({ focus, signature = "", share = 0 }: Props) {
       key = target.current.key,
       share = target.current.share,
       highlight = 0;
+    let current = target.current.signature;
+    let burst = 0, entering = true;
     let pointer: { x: number; y: number } | null = null;
+    let followUntil = 0;
     const move = (event: PointerEvent) => {
       if (event.pointerType === "touch" || !target.current.running) return;
       pointer = { x: event.clientX, y: event.clientY };
+      followUntil = performance.now() + 360;
     };
     const release = () => {
       pointer = null;
@@ -296,13 +322,27 @@ export function OrbitArt({ focus, signature = "", share = 0 }: Props) {
         return;
       const to = target.current;
       if (to.running) frame = requestAnimationFrame(show);
-      const dt = Math.min(0.07, (now - last) / 1000);
-      if (to.running && last > 0 && dt < 0.032) return;
+      const dt = last ? Math.min(.07, (now - last) / 1000) : 0;
+      // Keep the faster cadence only during an interaction, even when the
+      // pointer is parked on the page for the whole session.
+      const active = burst < 1 || now < followUntil || Math.abs(to.share - share) > .01;
+      if (to.running && last && dt < (active ? .015 : .032)) return;
+      if (to.signature !== current) {
+        current = to.signature;
+        entering = false;
+        burst = 0;
+      }
       last = now;
       if (to.running) {
         time += dt;
         follow(dt);
+        burst = Math.min(1, burst + dt / (entering ? .84 : .64));
+      } else {
+        x = y = 0;
+        burst = 1;
       }
+      const phase = burst === 1 ? "steady" : entering ? "forming" : "dispersing";
+      if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
       const f = to.running ? 1 - Math.exp(-dt * 7) : 1;
       key += (to.key - key) * f;
       highlight += (+to.on - highlight) * f;
@@ -315,6 +355,7 @@ export function OrbitArt({ focus, signature = "", share = 0 }: Props) {
         share,
         key,
         highlight,
+        entering ? 1 - burst : burst,
       );
     };
     const wake = () => {

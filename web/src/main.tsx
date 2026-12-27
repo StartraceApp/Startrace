@@ -20,6 +20,7 @@ import { ModelInventory } from "./model-inventory";
 import { useLinkedReply, type RecordLoader } from "./reply-record";
 import { OrbitArt, OrbitBrand } from "./orbit";
 import { ThemeProvider } from "./theme";
+import "./tokens.css";
 import "./style.css";
 import "./monitor-home.css";
 import "./workbench.css";
@@ -31,20 +32,27 @@ import "./station.css";
 import "./model-inventory.css";
 import "./preferences.css";
 
-// Native activation covers mouse, touch, Enter and Space. A brief ink pulse
-// acknowledges the press, independent of the operation's eventual outcome.
+// One elastic response per activation, also for touch, Enter and Space.
+// Animate the individual scale so transforms used for positioning stay intact.
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+const presses = new Set<Animation>();
+motionPreference.addEventListener("change", () => {
+  if (motionPreference.matches) presses.forEach((effect) => effect.cancel());
+});
 document.addEventListener("click", (event) => {
-  const target = event.target;
-  if (!(target instanceof Element)) return;
-  const control = target.closest(
-    'button:enabled, a[href], summary, [role="button"], input:is([type="checkbox"],[type="radio"]):enabled',
-  );
+  if (motionPreference.matches || !(event.target instanceof Element)) return;
+  const control = event.target.closest('button:enabled, a[href], summary, [role="button"]');
   if (!control || control.closest('[inert],[aria-disabled="true"],:disabled')) return;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  control.animate?.([
-    { boxShadow: "inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, currentColor 45%)" },
-    { boxShadow: "inset 0 0 0 2px transparent" },
-  ], { duration: reduced ? 120 : 340, easing: "ease-out" });
+  control.getAnimations().find(a => a.id === "startrace-press")?.cancel();
+  const duration = parseFloat(getComputedStyle(control).getPropertyValue("--motion-transition"));
+  const wide = control.clientWidth > 4 * control.clientHeight;
+  const effect = control.animate({
+    scale: wide ? ["1", ".991 .966", "1.004 1.014", "1"]
+                : ["1", ".94 .90", "1.035 1.054", ".992 .985", "1"],
+    easing: "ease-in-out",
+  }, { id: "startrace-press", duration });
+  presses.add(effect);
+  effect.oncancel = effect.onfinish = () => presses.delete(effect);
 }, true);
 
 // The local monitor, pairing and per-reply views don't use ECharts.

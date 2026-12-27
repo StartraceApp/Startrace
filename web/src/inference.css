@@ -11,8 +11,8 @@
   border: 0;
 }
 .inference-panel .inference-feedback:not(:empty) {
-  margin-inline-start: 10px;
-  font-size: 12px;
+  margin-inline-start: var(--space-10);
+  font-size: var(--type-caption);
   font-weight: 500;
   color: var(--accent);
   white-space: nowrap;
@@ -20,8 +20,8 @@
 .inference-panel .inference-option {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 12px 2px;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-2);
   cursor: pointer;
 }
 .inference-panel .inference-option + .inference-option {
@@ -31,10 +31,10 @@
   min-width: 0;
 }
 .inference-panel .inference-option input[type="radio"] {
-  width: 17px;
-  height: 17px;
+  width: var(--icon-md);
+  height: var(--icon-md);
   min-height: 0;
-  flex: 0 0 17px;
+  flex: 0 0 var(--icon-md);
   appearance: auto;
   accent-color: var(--accent);
   margin: 0;
@@ -45,36 +45,36 @@
 .inference-note b,
 .inference-result b {
   display: block;
-  font-size: 14px;
+  font-size: var(--type-body);
   font-weight: 600;
-  line-height: 1.55;
+  line-height: var(--leading-body);
 }
 .inference-option:has(:checked) b {
   color: var(--accent);
 }
 .inference-option:has(:focus-visible) {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: var(--space-2);
+  border-radius: var(--radius-medium);
 }
 .inference-option small,
 .inference-result small {
   display: block;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.55;
-  margin-top: 2px;
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+  margin-top: var(--space-2);
 }
 .inference-note,
 .inference-preview,
 .inference-result {
-  margin-top: 9px;
-  border-radius: 10px;
+  margin-top: var(--space-8);
+  border-radius: var(--radius-large);
   background: var(--soft);
   color: var(--soft-ink);
-  font-size: 13px;
-  line-height: 1.65;
-  padding: 12px 15px;
+  font-size: var(--type-body);
+  line-height: var(--leading-prose);
+  padding: var(--space-12) var(--space-16);
 }
 .inference-model,
 .inference-action,
@@ -83,51 +83,51 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-10);
 }
 .inference-model {
-  font-size: 14px;
-  margin: 5px 0 15px;
+  font-size: var(--type-body);
+  margin: var(--space-4) 0 var(--space-16);
 }
 .inference-panel .inference-model select {
   max-width: 100%;
   width: auto;
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 .inference-check {
   border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding: 22px 0 12px;
+  margin-top: var(--space-24);
+  padding: var(--space-20) 0 var(--space-12);
 }
 .inference-action > div {
-  flex: 1 1 240px;
+  flex: 1 1 var(--column-wide);
 }
 .inference-check h3 {
   margin: 0;
-  font: 600 16px/1.55 var(--display);
+  font: 600 var(--type-strong)/var(--leading-body) var(--display);
 }
 .inference-check h3 span {
-  margin-inline-start: 7px;
+  margin-inline-start: var(--space-6);
   color: var(--accent);
-  font-size: 13px;
+  font-size: var(--type-body);
   font-weight: 500;
 }
 .inference-check p,
 .inference-origin {
-  font-size: 13px;
+  font-size: var(--type-body);
   color: var(--muted);
-  line-height: 1.65;
-  margin: 5px 0 0;
+  line-height: var(--leading-prose);
+  margin: var(--space-4) 0 0;
 }
 .inference-check button,
 .inference-error button {
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--ink);
-  font-size: 13px;
+  font-size: var(--type-body);
   font-weight: 600;
-  border-radius: 9px;
-  padding: 9px 14px;
+  border-radius: var(--radius-large);
+  padding: var(--space-8) var(--space-12);
   cursor: pointer;
   box-shadow: none;
 }
@@ -144,10 +144,10 @@
 }
 .inference-preview,
 .inference-result {
-  margin-top: 16px;
+  margin-top: var(--space-16);
 }
 .inference-preview details {
-  margin-top: 10px;
+  margin-top: var(--space-10);
 }
 .inference-preview summary {
   width: fit-content;
@@ -155,34 +155,34 @@
   color: var(--accent);
 }
 .inference-preview pre {
-  padding: 12px;
+  padding: var(--space-12);
   color: var(--ink);
   background: var(--panel);
   white-space: pre-wrap;
-  font: 12px/1.6 var(--nums);
-  max-height: 200px;
+  font: var(--type-caption)/var(--leading-prose) var(--nums);
+  max-height: var(--column-md);
   overflow: auto;
-  border-radius: 6px;
+  border-radius: var(--radius-medium);
 }
 .inference-buttons {
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 .inference-check .inference-error,
 .inference-panel .inference-error {
   color: var(--negative);
 }
 .inference-error button {
-  margin-inline-start: 7px;
+  margin-inline-start: var(--space-6);
 }
 .inference-result button {
-  margin-top: 10px;
+  margin-top: var(--space-10);
 }
-@media (min-width: 880px) {
+@media (width >= 1024px) {
   .shell .content[data-page="6"] .inference-panel .inference-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 26px;
+    gap: 0 var(--space-24);
   }
   .inference-panel .inference-option:nth-child(2) {
     border-top: none;

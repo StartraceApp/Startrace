@@ -1,0 +1,193 @@
+/* Startrace shared values. Keep selectors limited to theme and token declarations. */
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --nums: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+  --type-caption: .75rem;
+  --type-body: .875rem;
+  --type-strong: 1rem;
+  --type-subtitle: 1.25rem;
+  --type-title: 1.5rem;
+  --type-heading: 1.75rem;
+  --type-display: 2rem;
+  --type-hero: 2.5rem;
+  --type-result: clamp(var(--type-heading), 3vw, var(--type-hero));
+  --type-score: clamp(3.5rem, 5.7vw, 4.25rem);
+  --type-metric: clamp(var(--type-display), 3.3vw, var(--type-hero));
+  --type-unit: .5em;
+  --leading-solid: 1;
+  --leading-title: 1.25;
+  --leading-compact: 1.35;
+  --leading-body: 1.5;
+  --leading-prose: 1.65;
+  --tracking-display: -.04em;
+  --tracking-title: -.02em;
+  --tracking-label: .05em;
+
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-52: 52px;
+  --space-56: 56px;
+  --radius-small: 2px;
+  --radius-medium: 4px;
+  --radius-large: 8px;
+  --radius-xlarge: 12px;
+  --radius-pill: 999px;
+
+  --stroke: 1px;
+  --control-sm: 24px;
+  --control-md: 32px;
+  --control-lg: 40px;
+  --control-touch: 44px;
+  --control-row: 48px;
+  --control-tall: 56px;
+  --icon-sm: 12px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  --icon-brand: 28px;
+  --bar-compact: 64px;
+  --bar-height: 76px;
+  --dashboard-height: var(--bar-height);
+  --bar-offset: calc(var(--dashboard-height) + var(--space-20));
+  --viewport-offset: calc(var(--dashboard-height) + var(--space-36));
+  --empty-height: 96px;
+  --preview-height: 112px;
+  --editor-height: 136px;
+  --panel-popup: 352px;
+  --panel-sm: 320px;
+  --panel-md: 400px;
+  --panel-lg: 480px;
+  --panel-wide: 544px;
+  --panel-dialog: 640px;
+  --page-max: 1440px;
+  --content-max: 1152px;
+  --table-min: 720px;
+  --table-wide: 896px;
+  --field-xs: 80px;
+  --field-sm: 96px;
+  --field-md: 112px;
+  --field-lg: 136px;
+  --field-wide: 160px;
+  --column-sm: 176px;
+  --column-md: 192px;
+  --column-lg: 224px;
+  --column-wide: 240px;
+  --column-detail: 272px;
+  --column-side: 336px;
+  --plot-sm: 144px;
+  --plot-md: 256px;
+  --plot-lg: 304px;
+  --orbit-height: clamp(360px, 29.4vw, 480px);
+  --orbit-tablet: clamp(160px, 37vw, 272px);
+  --orbit-mobile: clamp(160px, 50vw, 224px);
+  --nav-zh: clamp(416px, 35vw, var(--panel-wide));
+  --nav-en: clamp(var(--panel-lg), 39vw, 560px);
+  --nav-compact: clamp(var(--panel-sm), 43vw, var(--panel-md));
+  --index-width: clamp(var(--column-sm), 18vw, var(--column-wide));
+  --section-gap: clamp(var(--space-24), 4vw, var(--space-56));
+  --panel-pad: clamp(var(--space-16), 2vw, var(--space-28));
+  --gutter: var(--space-16);
+  --layout-gap: var(--space-12);
+  --measure: min(calc(100% - 2 * var(--gutter)), var(--page-max));
+
+  --ease: cubic-bezier(.19, .81, .23, 1);
+  --ease-spring: cubic-bezier(.22, 1.45, .36, 1);
+  --depth: var(--content-max);
+  --surface-rim: color-mix(in srgb, var(--accent) 22%, var(--line));
+  --surface-wash: color-mix(in srgb, var(--accent) 5%, var(--panel));
+  --motion-fast: 150ms;
+  --motion-feedback: 200ms;
+  --motion-transition: 300ms;
+  --motion-reveal: 400ms;
+  /* The orbit and progress panels keep a dark surface in both themes. */
+  --instrument-bg: #18191f;
+  --instrument-glow: #312a2c;
+  --instrument-ink: #f8f6f2;
+  --instrument-muted: #c6c4ce;
+  --instrument-border: #34333a;
+  --instrument-control: #21222b;
+  --instrument-accent: #ffb47e;
+  --instrument-hover: #ffca9e;
+  --instrument-on-accent: #2b1b10;
+  --instrument-track: #494951;
+  --instrument-pulse: #73462f;
+  --chart-secondary: #625aa9;
+  --chart-tertiary: #167461;
+  --chart-fourth: #bc475d;
+  --chart-fifth: #39679f;
+  --heatmap-max: #ffa566;
+  --ok: #24725a;
+  --warn-border: #b47d30;
+  --backdrop: #02142566;
+  --bg: #f8f7f4;
+  --panel: #fff;
+  --ink: #1c1c22;
+  --muted: #66656c;
+  --line: #dedddc;
+  --accent: #ae491b;
+  --soft: #f8e8dc;
+  --soft-ink: #823412;
+  --emphasis: #28262b;
+  --on-emphasis: #fff;
+  --neutral-bar: #89899a;
+  --near-bar: #ab634a;
+  --track: #e3e1e1;
+  --warn: #865112;
+  --warn-bg: #fff1d7;
+  --negative: #b13932;
+  --shadow: 0 3px 18px rgb(34 29 41 / 3%);
+  --live: #137656;
+}
+:root[data-theme="dark"] {
+  --ok: #8cd9b7;
+  --chart-secondary: #b1b4ff;
+  --chart-tertiary: #7bd3c4;
+  --chart-fourth: #e39baa;
+  --chart-fifth: #a6c6ea;
+  --heatmap-max: #995121;
+  --bg: #0e0f13;
+  --panel: #17181e;
+  --ink: #f6f4f1;
+  --muted: #a6a7b1;
+  --line: #2a2b33;
+  --accent: #ffb074;
+  --soft: #ffb07414;
+  --soft-ink: #ffcda9;
+  --emphasis: #ffb074;
+  --on-emphasis: #24170e;
+  --neutral-bar: #858596;
+  --near-bar: #d69074;
+  --track: #2c2c33;
+  --warn: #ffcf8b;
+  --warn-bg: #493718;
+  --negative: #ff9688;
+  --live: #77d6b3;
+  --shadow: none;
+}
+@media (width >= 480px) {
+  :root { --gutter: var(--space-20); --layout-gap: var(--space-16); }
+}
+@media (width >= 640px) {
+  :root { --gutter: var(--space-24); --layout-gap: var(--space-20); }
+}
+@media (width >= 1024px) {
+  :root { --gutter: var(--space-32); --layout-gap: var(--space-24); }
+}
+@media (width >= 1366px) {
+  :root { --gutter: var(--space-48); --layout-gap: var(--space-32); }
+}
+@media (width >= 1920px) {
+  :root { --gutter: var(--space-56); }
+}

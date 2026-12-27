@@ -8,7 +8,15 @@
   </head>
   <body>
     <header>
-      <span class="mark" aria-hidden="true">◉</span><strong>星鉴 · Startrace</strong>
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.9" transform="rotate(-36 20 20)">
+          <circle cx="20" cy="20" r="15.1" />
+          <ellipse cx="20" cy="20" rx="18.9" ry="8.5" />
+          <ellipse cx="20" cy="20" rx="20.6" ry="3.1" />
+        </g>
+        <circle cx="27" cy="6.7" r="3.2" fill="currentColor" stroke="var(--instrument-bg)" stroke-width="1.4" />
+      </svg>
+      <strong>星鉴 · Startrace</strong>
     </header>
     <main>
       <section aria-live="polite">
@@ -34,18 +42,18 @@
         <p>
           开启后会处理当前及后续显示的助手回复，包括打开的历史对话。可见文本经过滤后发往本机服务，原文留存由本机设置控制。停止后清除页面标记。
         </p>
-        <label class="check"
-          ><input
-            type="checkbox"
-            id="questions"
-          />同时分析紧邻回复的可见提问（可选）。过滤后发往本机，包含已打开的历史轮次。开启原文留存时也会保存提问。</label
-        >
-        <label class="check"
-          ><input
-            type="checkbox"
-            id="authorized"
-          />我确认适用协议允许此采集，并授权本机分析。</label
-        >
+        <label class="check">
+          <input type="checkbox" id="questions" />
+          <span>
+            <span>同时分析紧邻回复的可见提问（可选）。</span>
+            <span>过滤后发往本机，包含已打开的历史轮次。</span>
+            <span>开启原文留存时也会保存提问。</span>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="authorized" />
+          <span><span>我确认适用协议允许此采集，</span>并授权本机分析。</span>
+        </label>
         <button id="enable" disabled>开启监控</button>
       </section>
       <button id="disable" hidden>停止监控</button>

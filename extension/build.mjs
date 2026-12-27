@@ -5,6 +5,9 @@ import { pathToFileURL } from "node:url";
 export async function bundle(outdir, replayOrigin) {
   await mkdir(outdir, { recursive: true });
   await cp("public", outdir, { recursive: true });
+  const tokens = await readFile(new URL("../web/src/tokens.css", import.meta.url), "utf8");
+  const popup = await readFile("public/popup.css", "utf8");
+  await writeFile(outdir + "/popup.css", tokens + "\n" + popup);
   const manifest = JSON.parse(await readFile("public/manifest.json", "utf8"));
   const site = replayOrigin ?? "https://chatgpt.com";
   const api = replayOrigin ?? "http://127.0.0.1:18765";

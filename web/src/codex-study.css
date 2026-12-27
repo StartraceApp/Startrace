@@ -7,7 +7,7 @@
 .study-switch {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-10);
   flex-wrap: wrap;
 }
 .study-heading,
@@ -15,12 +15,12 @@
   justify-content: space-between;
 }
 .study-heading h2 {
-  margin: 0 0 3px;
-  font-size: 20px;
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-subtitle);
 }
 .study-time,
 .study-switch {
-  margin-top: 16px;
+  margin-top: var(--space-16);
 }
 .study-heading button {
   color: var(--accent);
@@ -34,44 +34,44 @@
 .codex-study .study-latest {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  gap: var(--space-16);
   background: var(--bg);
-  border-radius: 9px;
-  padding: 15px;
-  margin: 9px 0;
+  border-radius: var(--radius-large);
+  padding: var(--space-16);
+  margin: var(--space-8) 0;
 }
 .study-latest dt {
-  font-size: 13px;
+  font-size: var(--type-body);
 }
 .study-latest dd {
-  margin: 5px 0 0;
+  margin: var(--space-4) 0 0;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--type-strong);
   text-align: left;
 }
 .study-latest div:first-child dd {
   color: var(--accent);
 }
 .codex-study p {
-  margin: 12px 0 0;
+  margin: var(--space-12) 0 0;
 }
 .study-scroll {
-  max-height: 320px;
+  max-height: var(--panel-sm);
   overflow: auto;
-  margin: 12px 0;
+  margin: var(--space-12) 0;
   font-variant-numeric: tabular-nums;
 }
 .study-scroll table {
-  min-width: 720px;
+  min-width: var(--table-min);
   white-space: normal;
   overflow-wrap: normal;
 }
 .study-scroll th,
 .study-scroll td {
-  padding: 10px 9px;
+  padding: var(--space-10) var(--space-8);
 }
 .study-scroll td {
-  min-width: 76px;
+  min-width: var(--bar-height);
 }
 .study-scroll tbody th {
   overflow-wrap: anywhere;
@@ -87,7 +87,7 @@
 }
 .codex-study .study-flags {
   font-weight: 600;
-  margin: 8px 0;
+  margin: var(--space-8) 0;
   color: var(--accent);
 }
 .codex-study details {
@@ -97,8 +97,8 @@
 .study-scroll tbody th {
   background: var(--panel);
   color: var(--ink);
-  max-width: 220px;
-  min-width: 130px;
+  max-width: var(--column-lg);
+  min-width: var(--field-lg);
   white-space: normal;
   position: sticky;
   left: 0;
@@ -108,26 +108,26 @@
   z-index: 2;
 }
 .study-scroll progress {
-  width: 70px;
-  height: 10px;
+  width: var(--bar-compact);
+  height: var(--space-10);
   accent-color: var(--accent);
-  margin-right: 9px;
+  margin-right: var(--space-8);
 }
 .study-trials h3 {
-  margin: 20px 0 4px;
+  margin: var(--space-20) 0 var(--space-4);
 }
 .rollout-panel {
-  margin-top: 18px;
+  margin-top: var(--space-16);
 }
 .rollout-panel .study-heading h3,
 .rollout-context h4 {
   margin: 0;
 }
 .rollout-verdict {
-  padding: 12px 15px;
+  padding: var(--space-12) var(--space-16);
   border-left: 3px solid var(--accent);
   background: var(--bg);
-  margin: 14px 0;
+  margin: var(--space-12) 0;
 }
 .rollout-verdict strong,
 .rollout-verdict span {
@@ -136,52 +136,52 @@
 .rollout-verdict span,
 .rollout-context small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .rollout-dates,
 .rollout-context {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: var(--space-8) var(--space-20);
 }
 .rollout-context {
-  margin: 16px 0;
+  margin: var(--space-16) 0;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: var(--space-12);
 }
 .rollout-context h4,
 .rollout-context small {
   width: 100%;
 }
 .rollout-panel h4 {
-  margin: 16px 0 4px;
+  margin: var(--space-16) 0 var(--space-4);
 }
 .rollout-panel .study-scroll td {
   overflow-wrap: anywhere;
 }
 .study-trials table {
-  min-width: 890px;
+  min-width: var(--table-wide);
 }
 .study-trials td {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .study-trials th:first-child {
-  width: 140px;
+  width: var(--field-lg);
 }
 .study-trials th,
 .study-trials td small {
   text-wrap: balance;
 }
-@media (max-width: 800px) {
+@media (width < 800px) {
   .codex-study .study-latest {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .study-scroll tbody th {
-    max-width: 130px;
+    max-width: var(--field-lg);
   }
   .study-scroll th,
   .study-scroll td {
-    padding: 10px 8px;
+    padding: var(--space-10) var(--space-8);
   }
 }

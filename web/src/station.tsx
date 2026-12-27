@@ -207,7 +207,8 @@ function Meter({
             <ellipse rx="142" ry="35" stroke="currentColor" opacity=".17" />
             <circle r="4" cx="146" fill="currentColor" />
           </g>
-          <circle r="74" fill="#1c1d24" stroke="#383743" strokeWidth="5" />
+          <circle r="95" stroke="currentColor" strokeWidth="9" pathLength="12" strokeDasharray=".034 .966" />
+          <circle r="74" fill="var(--instrument-bg)" stroke="var(--instrument-track)" strokeWidth="5" />
           <g transform="rotate(-90)" strokeWidth="5">
             <circle
               className="st-progress"
@@ -222,7 +223,7 @@ function Meter({
               <circle
                 r="74"
                 pathLength="100"
-                stroke="#383743"
+                stroke="var(--instrument-track)"
                 strokeDasharray={"1 " + (100 / total - 1)}
                 strokeDashoffset="0.5"
               />
@@ -235,7 +236,7 @@ function Meter({
         </g>
       </svg>
       <div>
-        <strong>
+        <strong key={value}>
           {value}
           <small> / {total}</small>
         </strong>
@@ -912,6 +913,7 @@ export function Station({ api }: { api: LocalApi }) {
       <div className="st-grid">
         <aside className="st-aside">
           <div className="st-launch">
+            <span className="lab-sheets" aria-hidden="true" />
             <div className="st-row">
               <span>
                 {current

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   dashboardOnly,
   modelAlertKeys,
@@ -53,6 +53,20 @@ type HeaderProps = {
 
 export function DashboardBar({ active, inert }: HeaderProps) {
   const { t } = useI18n();
+  // A translated or enlarged toolbar can wrap. Keep anchors and sticky
+  // subnavigation below its actual edge, including after a locale change.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const observer = new ResizeObserver(([entry]) => {
+      root.setProperty("--dashboard-height", entry.contentRect.height + "px");
+    });
+    observer.observe(bar.current!);
+    return () => {
+      observer.disconnect();
+      root.removeProperty("--dashboard-height");
+    };
+  }, []);
   const links = [
     ["overview", "#codex-monitor", t("监控概览")],
     ["timeline", "#analysis-timeline", t("会话时间线")],
@@ -60,7 +74,7 @@ export function DashboardBar({ active, inert }: HeaderProps) {
     ["lab", "#checkup", t("模型体检站")],
   ] as const;
   return (
-    <div className="dashboard-bar" inert={inert}>
+    <div className="dashboard-bar" ref={bar} inert={inert}>
       <div className="mh-topbar">
         <OrbitBrand />
         <nav
@@ -252,6 +266,7 @@ export function MonitorHome({
           hour12: false,
         })
       : "—";
+  const scanTime = report?.last_scan_at;
   const [revision, refreshDetails] = useState(0);
   const [details, setDetails] = useState<Record<string, Row | null>>({});
   // Avoid rescoring when telemetry updates outside the visible history.
@@ -324,7 +339,16 @@ export function MonitorHome({
       <main className="mh-main">
         <div className="mh-heading">
           <div className="mh-status" data-tone={mode}>
-            <span className="mh-signal">{headline}</span>
+            <div className="mh-signal" data-refresh={refreshState}>
+              <span>{headline}</span>
+              <span className="mh-feedback" role="status" aria-atomic="true">
+                <span>
+                  {refreshState === "busy" ? t("正在刷新…") :
+                    refreshState === "done" ? t("已刷新") :
+                    refreshState === "error" ? (locale === "en" ? "Refresh incomplete" : "未能完整刷新") : null}
+                </span>
+              </span>
+            </div>
             {pinned && (
               <button className="mh-text-link" onClick={() => choose("")}>
                 {requestedId === latest[0]?.id
@@ -335,15 +359,13 @@ export function MonitorHome({
             )}
           </div>
           <div className="mh-stamp">
-            <span role="status">
-              {refreshState === "busy" ? t("正在刷新…") :
-                refreshState === "done" ? t("已刷新") :
-                refreshState === "error" ? (locale === "en" ? "Refresh incomplete" : "未能完整刷新") : <>
+            <span>
               {t("最近检查")}{" "}
-              <time dateTime={report?.last_scan_at || undefined}>
-                {stamp(report?.last_scan_at)}
+              <time dateTime={scanTime || undefined} title={stamp(scanTime)} aria-label={stamp(scanTime)}>
+                <span>{stamp(scanTime)}</span>
+                <span>{scanTime && Number.isFinite(Date.parse(scanTime))
+                  ? new Date(scanTime).toLocaleTimeString(locale, { hour12: false }) : "—"}</span>
               </time>
-              </>}
             </span>
             <button
               className="mh-icon"
