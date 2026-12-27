@@ -29,3 +29,19 @@
 
 3. 脚本在项目旁的 `AMO-Research/release-windows` 下生成独立的版本目录。它仅收录审核过的程序和题包，不会自动上传。确认需要发布后，在 GitHub Releases 创建与应用版本对应的正式标签（例如 `v0.2.1`），上传同一次构建的 `Startrace-Windows-v0.2.1.zip` 与 `.zip.sha256`。说明新题适合的模型、试验条件及尚未验证的差异。不要把测试版冒充正式版。
 4. 复核 GitHub 上[发行资产](https://docs.github.com/en/rest/releases/assets)的文件名、大小和 SHA-256。请在独立的上一版本安装上测试自动更新、旧题保留、回执与通知。仅发布源码或打标签不会触发自动安装。
+
+## Windows x64 离线包
+
+离线包单独命名为 `Startrace-Offline-Windows-x64-v版本.zip`。解压后双击最外层 **Start.cmd**。首次启动会在 `app/.venv` 内离线安装依赖并初始化预置库，以后复用该环境。`app` 中的发行清单和程序来自同版本标准包。应用内更新只选 `Startrace-Windows-v版本.zip`。已装用户无需另下离线包，也不要覆盖旧目录。
+
+维护者可用项目的 Python 3.12 环境运行 `scripts/offline_windows/build.py`。重建 v0.3.10 时，先核对标准包和离线包在 GitHub 发行页的 SHA-256，把已验证离线包解压到 `inputs`。另备 [Astral 的 CPython 3.12.16 Windows x64 运行时](https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz)，保留原始 tar.gz。脚本会核对运行时及轮子的摘要。
+
+~~~powershell
+.\.venv\Scripts\python.exe -I -B scripts\offline_windows\build.py `
+  --standard .\Startrace-Windows-v0.3.10.zip `
+  --sha256 63a1361811410173f04b6aee5ed8febc834b827cfa07dd2cf0d41e2560e58071 `
+  --runtime .\cpython-3.12.16+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz `
+  --inputs .\inputs\Startrace\offline --output .\output\offline
+~~~
+
+输入目录提供审核过的 `wheels`、`requirements.txt`、`sources.json` 和两份第三方许可汇总。构建器不复制旧程序、用户目录、已安装的虚拟环境或临时文件。依赖发生变化时，按新锁文件重新审查 Windows 依赖集合、构建工具和许可。发布前在无系统 Python 的独立用户目录解压，运行 `Start.cmd --check` 两次，再用 **Start.cmd** 验证配对。保留标准包及其校验文件，将两份离线附件加入同一发行版。

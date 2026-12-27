@@ -2,7 +2,9 @@
 
 星鉴把你选择的模型、请求型号、服务端回执和行为指纹放在一起，方便逐条核对 Codex 回复。仓库更名为 [Startrace](https://github.com/StartraceApp/Startrace) 后，原有的 AMO 命令、数据目录和端口保持不变。
 
-**[下载 Windows 版](https://github.com/StartraceApp/Startrace/releases/latest)** · 选择 `Startrace-Windows-v…zip`，完整解压后双击 **Install-AMO.cmd**。发行包已带面板和 34 款模型的指纹库。GitHub 自动生成的 Source code 是开发用源码。
+**首次使用 Windows 10/11 x64，推荐[下载离线一键安装包](https://github.com/StartraceApp/Startrace/releases/download/v0.3.10/Startrace-Offline-Windows-x64-v0.3.10.zip)**。完整解压后双击最外层的 **Start.cmd**。内含 Python、运行依赖、面板、扩展和 34 款模型的指纹库。安装无需联网。打开面板后按[快速开始](#windows-快速开始)完成授权。
+
+也可在[最新正式版](https://github.com/StartraceApp/Startrace/releases/latest)下载体积较小的标准包 `Startrace-Windows-v…zip`，首次安装联网获取依赖。GitHub 自动生成的 Source code 供开发使用。
 
 **已经安装 Windows 发行包**的用户可以直接打开 **数据与设置 → 外观与更新 → 应用更新 → 检查更新 → 更新并重启星鉴**。升级保留记录、设置和已有指纹库。升级后刷新已打开的面板。如果另装了浏览器扩展，在扩展管理页重新加载星鉴，再刷新目标标签页。源码目录和缺少发行清单的安装请看[更新与回滚](docs/updates.md)。
 
@@ -28,13 +30,15 @@ Windows 用户请先看[快速开始](#windows-快速开始)。监控、提醒�
 
 ## Windows 快速开始
 
-1. 将 Windows 发行包解压到固定目录，双击 **Install-AMO.cmd**。首次安装需要联网下载依赖。安装器会查找 uv 或 Python 3.12。都没有时，可按提示同意用 Windows 包管理器安装 uv 并继续。电脑没有 WinGet 时，请先按 [uv 官方说明](https://docs.astral.sh/uv/getting-started/installation/) 安装 uv。
+1. 将 ZIP **完整解压到可写的固定目录**。请勿覆盖已有安装。根据下载的文件选择启动入口。
+   - **离线版** `Startrace-Offline-Windows-x64-v…zip` 解压后打开 `Startrace` 文件夹，双击最外层 **Start.cmd**，等待首次准备完成。请保留 `app` 和 `offline` 两个文件夹。建议预留 2 GB 可用空间。无需预装 Python、uv、Node.js 或 pnpm。
+   - **标准版** `Startrace-Windows-v…zip` 解压后双击 **Install-AMO.cmd**。首次安装需要联网下载依赖。安装器会查找 uv 或 Python 3.12。都没有时，可按提示同意用 Windows 包管理器安装 uv 并继续。电脑没有 WinGet 时，请先按 [uv 官方说明](https://docs.astral.sh/uv/getting-started/installation/) 安装 uv。
 2. 默认浏览器会自动连接。在首页点 **一键启用**，即可开启本机监控、登录启动、异常重启、指纹、灰测线索、变化提醒和 Codex 接入。也可以先跳过，稍后在「数据与设置」一键补齐。日常监控不消耗模型额度。
 3. 星鉴创建钩子后会弹出指引。在 Codex 的 **设置 → 钩子 → 用户配置** 中，只核对星鉴的回复指标和终稿回执。已信任的项目无需再操作。回到星鉴点 **检查授权**，可分别查看授权记录和最近的回复是否带有指标。若刚更改型号回执启动入口，按提示重启 Codex。CLI 用户可输入 `/hooks`。详见[授权指引](docs/codex-hook.md)。
 
 4. 在 Codex 开始一轮新对话。等这轮回复完成后回到星鉴查看首条记录。只有后台采集开启后开始并完成的轮次才会自动记录。
 
-以后双击 **Start.cmd** 即可重新连接。若默认浏览器没有自动打开，可用 **Pair.cmd** 手动配对。
+以后双击最外层 **Start.cmd** 即可重新连接。若默认浏览器没有自动打开，离线版可用 **app\Pair.cmd**，标准版可用 **Pair.cmd** 手动配对。离线版的扩展在 `app/extension/dist`，其他应用脚本也在 `app` 内。Codex 和浏览器需自备，访问在线服务和检查更新仍需联网。两种安装均沿用标准包更新。
 
 若新接入后 Codex 提示「连接中断」，打开星鉴「数据与设置 → 启动与接入 → 恢复 Codex 默认启动」，保存工作后重启 Codex。面板打不开时可用 **Codex-Receipts.cmd** 输入 R。只撤销星鉴登记的回执入口，保留监控和历史。详见[接入检查](docs/observed-codex.md)。
 
