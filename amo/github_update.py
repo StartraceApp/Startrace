@@ -8,13 +8,15 @@ import subprocess
 import sys
 import tempfile
 import threading
+from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import psutil
 
-from . import __version__
+from . import __version__, runtime_update
+from .offline_patch import open_patch
 from .storage import home, now
 from .update_package import (
     MAX_ZIP,
@@ -290,8 +292,6 @@ class Updates:
             self.install(state["latest"], automatic=True)
 
     def install(self, version, *, automatic=False):
-        from .cli import managed
-
         with LOCK:
             status = self.status()
             if (
@@ -302,45 +302,75 @@ class Updates:
                 or (automatic and not status["automatic"])
             ):
                 return status
-            proc = managed()
-            data = self._read()
-            if (
-                self.location != ROOT
-                or self.file.parent.resolve() != home()
-                or not proc
-                or proc.pid != os.getpid()
-            ):
-                return self._write(
-                    data
-                    | {
-                        "state": "manual",
-                        "error": "请从本安装的 Start.cmd 启动星鉴后重试。",
-                    }
-                )
-            result = self._write(
-                data | {"state": "installing", "began": now(), "error": None}
+            return self._launch(self._read())
+
+    def offline(self, path, expected):
+        with LOCK:
+            status = self.status()
+            if not status["managed"] or status["state"] == "installing":
+                raise ManualUpdate("not updatable")
+            with open_patch(path, expected, self.location, __version__) as package:
+                version = package[0]
+                if _version(version) <= _version(__version__):
+                    raise ManualUpdate("not newer")
+            if path != _patch_path(self, path.name):
+                raise ValueError("unexpected patch path")
+            return self._launch(
+                {
+                    "latest": version,
+                    "automatic": status["automatic"],
+                    "offline": path.name,
+                    "sha": expected,
+                }
             )
-            try:
-                subprocess.Popen(
-                    [
-                        sys.executable,
-                        "-I",
-                        "-B",
-                        "-m",
-                        "amo.github_update",
-                        version,
-                        str(proc.pid),
-                    ],
-                    cwd=ROOT,
-                    stdin=subprocess.DEVNULL,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    start_new_session=os.name != "nt",
-                )
-            except OSError:
-                return self._write(data | {"state": "error", "error": FAILED})
-            return result
+
+    def _launch(self, data):
+        from .cli import managed
+
+        proc = managed()
+        if (
+            self.location != ROOT
+            or self.file.parent.resolve() != home()
+            or not proc
+            or proc.pid != os.getpid()
+        ):
+            return self._write(
+                data
+                | {
+                    "state": "manual",
+                    "error": "请从本安装的 Start.cmd 启动星鉴后重试。",
+                }
+            )
+        result = self._write(
+            data | {"state": "installing", "began": now(), "error": None}
+        )
+        try:
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    "-I",
+                    "-B",
+                    "-m",
+                    "amo.github_update",
+                    data["latest"],
+                    str(proc.pid),
+                ],
+                cwd=ROOT,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                start_new_session=os.name != "nt",
+            )
+        except OSError:
+            return self._write(data | {"state": "error", "error": FAILED})
+        return result
+
+
+def _patch_path(updates, name):
+    if not isinstance(name, str) or not re.fullmatch(r"patch-[a-f0-9]{32}\.zip", name):
+        raise ValueError("wrong temporary name")
+    return updates.file.parent / name
 
 
 def _boot(version):
@@ -387,24 +417,38 @@ def apply(version, pid):
     try:
         proc = psutil.Process()
         updates._write(data | {"updater": [proc.pid, proc.create_time()]})
-        release = latest()
-        if not release or any(
-            k not in release or data.get(k) != release[k]
-            for k in ("latest", "asset", "sha", "size")
-        ):
-            raise ValueError("release changed")
-        payload = _request(f"releases/assets/{release['asset']}", binary=True)
-        if len(payload) != release["size"]:
-            raise ValueError("invalid size")
-        files = unpack(payload, version, release["sha"])
-        plan(ROOT, __version__, version, files)
-        proc = managed()
-        if not proc or proc.pid != pid:
-            raise ManualUpdate("different service")
-        stop()
-        stopped = True
-        replace_release(ROOT, __version__, version, files, _boot)
-        stopped = False
+        with ExitStack() as stack:
+            archive = None
+            if "offline" in data:
+                path = _patch_path(updates, data["offline"])
+                stack.callback(path.unlink, missing_ok=True)
+                target, files, delta, archive = stack.enter_context(
+                    open_patch(path, data["sha"], ROOT, __version__)
+                )
+                if target != version:
+                    raise ValueError("wrong patch target")
+            else:
+                release = latest()
+                if not release or any(
+                    k not in release or data.get(k) != release[k]
+                    for k in ("latest", "asset", "sha", "size")
+                ):
+                    raise ValueError("release changed")
+                payload = _request(f"releases/assets/{release['asset']}", binary=True)
+                if len(payload) != release["size"]:
+                    raise ValueError("invalid size")
+                files = unpack(payload, version, release["sha"])
+                _, delta = plan(ROOT, __version__, version, files, prepare=True)
+            runtime = stack.enter_context(
+                runtime_update.prepare(ROOT, delta, files, archive)
+            )
+            proc = managed()
+            if not proc or proc.pid != pid:
+                raise ManualUpdate("different service")
+            stop()
+            stopped = True
+            replace_release(ROOT, __version__, version, files, _boot, runtime=runtime)
+            stopped = False
         data.update(state="installed", error=None)
     except ManualUpdate:
         data.update(state="manual", error=MANUAL)
@@ -412,6 +456,7 @@ def apply(version, pid):
         data.update(state="error", error=FAILED)
     finally:
         try:
+            data.pop("offline", None)
             updates._write(data)
         finally:
             if stopped and not managed():

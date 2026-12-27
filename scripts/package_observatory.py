@@ -46,7 +46,8 @@ FILES = {
         rank_text.py signature_trial.py signature34.npz dynamic_evidence.py
         probe_screen.py screen_jobs.py screen34.npz
         cli.py codex.py codex_context.py codex_history.py codex_hook.py hook_review.py codex_study.py
-        github_update.py update_package.py gray_lab.py gray_weekly.py gray_sources.py receipt_setup.py receipt_launcher.cs model_inventory.py daily_accuracy.py
+        github_update.py update_package.py runtime_lock.py runtime_update.py offline_patch.py
+        gray_lab.py gray_weekly.py gray_sources.py receipt_setup.py receipt_launcher.cs model_inventory.py daily_accuracy.py
         fingerprint_trend.py reply_pair.py trajectory_evidence.py multiturn.py paired19.json traceone.py review_panel.py
         dubias.py dubias_tokenizer.py probes.py probe_queue.py probe_transport.py probe_context.py
         health_station.py station_session.py station_tasks.py station_verdict.py live_audit.py codex_calibration.py
@@ -69,7 +70,7 @@ FILES = {
         novelty.py novelty_eval.py semantic.py splits.py train.py""",
     "amo/migrations": """001_initial.sql 002_report_index.sql
         003_rollout_notifications.sql 004_weekly_comparison.sql 005_monitor_alerts.sql""",
-    "scripts": "windows-autostart.ps1",
+    "scripts": "windows-autostart.ps1 package_patch.py",
     "scripts/wsl": "autostart.py bootstrap.py install.sh",
     "docs": """acceptance.md background-monitor.md codex-history.md codex-hook.md
         codex-rollouts.md codex-study.md codex-tests.md diagnostics.md drift.md

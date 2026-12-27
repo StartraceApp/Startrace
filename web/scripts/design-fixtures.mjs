@@ -155,7 +155,7 @@ export function fixtures(firstUse) {
       evaluations: [],
       updates: {
         repo: "StartraceApp/Startrace",
-        current: "demo",
+        current: "1.0.0",
         latest: null,
         automatic: false,
         state: "idle",

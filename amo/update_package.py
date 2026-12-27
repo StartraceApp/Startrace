@@ -157,8 +157,8 @@ def _requirements(project, lock, version):
     return (spec, dependencies)
 
 
-def plan(root, current, version, files):
-    """Reject local edits, path conflicts, dependency or schema changes."""
+def plan(root, current, version, files, *, prepare=False):
+    """Preflight without writing. A changed environment needs a prepared transaction."""
     old = baseline(root, current)
     new = {name: digest(data) for name, data in files.items()}
     if new != _manifest(files[MANIFEST], version) | {MANIFEST: new[MANIFEST]}:
@@ -183,14 +183,24 @@ def plan(root, current, version, files):
     changed = sorted(
         n for n in old.keys() | new.keys() if n != MANIFEST and old.get(n) != new.get(n)
     )
-    if before != after or any(n.startswith("amo/migrations/") for n in changed):
+    if any(n.startswith("amo/migrations/") for n in changed):
         raise ManualUpdate("runtime change")
-    return changed + [MANIFEST]
+    delta = None
+    if before != after:
+        if not prepare:
+            raise ManualUpdate("runtime change")
+        from .runtime_update import dependency_change
+
+        delta = dependency_change(root, files, before, after)
+    changes = changed + [MANIFEST]
+    return (changes, delta) if prepare else changes
 
 
-def replace_release(root, current, version, files, start):
+def replace_release(root, current, version, files, start, *, runtime=None):
     """Only replace manifest-owned files. Roll back on write or health failure."""
-    changes = plan(root, current, version, files)
+    changes, delta = plan(root, current, version, files, prepare=True)
+    if delta != getattr(runtime, "delta", None):
+        raise ManualUpdate("missing or stale dependency stage")
     backups = root / ".startrace-backups"
     if backups.is_symlink() or backups.is_junction():
         raise ManualUpdate("linked backups")
@@ -214,7 +224,11 @@ def replace_release(root, current, version, files, start):
                 moved.append(name)
                 if name in files:
                     os.replace(Path(staging) / name, path)
-            start(version)
+            if runtime is None:
+                start(version)
+            else:
+                with runtime.activate(backup):
+                    start(version)
         except BaseException:
             for name in reversed(moved):
                 path = root / name

@@ -4,7 +4,9 @@ import io
 import json
 import os
 import re
+import secrets
 import sqlite3
+import zipfile
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 from types import SimpleNamespace
@@ -196,8 +198,10 @@ def create_app(store=None, port=None):
     from .github_update import Updates
     from .gray_weekly import WeeklyPacks
     from .inference import Inference, ReviewError, preference
+    from .offline_patch import MAX_PATCH
     from .probes import Probes
     from .setup_options import register_setup
+    from .update_package import ManualUpdate
     from .web_probe import WebProbes
 
     store = store or Store()
@@ -292,6 +296,8 @@ def create_app(store=None, port=None):
         if request.method in ("POST", "PUT", "PATCH"):
             length = headers.get("content-length", "")
             limit = 32768 if path == "/api/gray-lab/score" else 4000000
+            if path == "/api/updates/offline":
+                limit = MAX_PATCH
             if path.startswith("/api/probes/") or path == "/api/gray-lab/run":
                 limit = 150000 if path.endswith("/score") else 2048
             if path.startswith(("/api/inference/", "/api/setup/")):
@@ -477,6 +483,50 @@ def create_app(store=None, port=None):
     @app.post("/api/updates/install")
     def update_install(body: UpdateTarget):
         return updates.install(body.version)
+
+    @app.post("/api/updates/offline")
+    async def import_update(request: Request, sha256: str):
+        if (
+            request.headers.get("origin") != origin
+            or request.headers.get("content-type") != "application/octet-stream"
+            or not re.fullmatch("[0-9a-fA-F]{64}", sha256)
+        ):
+            raise HTTPException(400, "请核对离线包和发布页的 SHA-256。")
+        status = updates.status()
+        if not status["managed"] or status["state"] == "installing":
+            raise HTTPException(409, "当前安装暂时无法更新。")
+        path = updates.file.parent / ("patch-" + secrets.token_hex(16) + ".zip")
+        queued = created = False
+        try:
+            size = 0
+            with path.open("xb") as out:
+                created = True
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > MAX_PATCH:
+                        raise HTTPException(413, "离线包过大。")
+                    out.write(chunk)
+            if not size or size != int(request.headers["content-length"]):
+                raise HTTPException(400, "请完整选择离线包。")
+            result = await asyncio.to_thread(updates.offline, path, sha256.lower())
+            queued = result["state"] == "installing"
+            if not queued:
+                raise HTTPException(409, "未能启动更新。")
+            return result
+        except ManualUpdate as exc:
+            raise HTTPException(409, "请核对当前版本和安装目录。") from exc
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            zipfile.BadZipFile,
+        ) as exc:
+            raise HTTPException(422, "离线补丁校验失败。") from exc
+        finally:
+            if created and not queued:
+                path.unlink(missing_ok=True)
 
     @app.post(CAPTION_PATH)
     async def reply_caption(request: Request):
@@ -765,10 +815,15 @@ def create_app(store=None, port=None):
                         index, rid, json.loads(row[0] or "{}")
                     )
                     if index.settings["inference_enabled"]:
-                        info = dict(zip(keys, json.loads(row[2]), strict=True), review=row[1])
+                        info = dict(
+                            zip(keys, json.loads(row[2]), strict=True), review=row[1]
+                        )
                         annotate(
-                            store.root, info, reference,
-                            receipts=index.settings["receipts_enabled"], terminal=True,
+                            store.root,
+                            info,
+                            reference,
+                            receipts=index.settings["receipts_enabled"],
+                            terminal=True,
                         )
                         if scope := info.get("catalog_scope"):
                             behavior["catalog_scope"] = scope
@@ -824,7 +879,9 @@ def create_app(store=None, port=None):
                     from .catalog_scope import annotate
 
                     annotate(
-                        store.root, record, reference,
+                        store.root,
+                        record,
+                        reference,
                         receipts=index.settings["receipts_enabled"],
                         terminal=True,
                     )

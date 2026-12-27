@@ -83,6 +83,8 @@ pause
 exit /b 1
 :pip
 echo 正在准备星鉴依赖，首次下载可能需要几分钟…
+"%PY%" -I -B -X utf8 "amo\runtime_lock.py"
+if errorlevel 1 goto fail
 "%PY%" -m pip install --disable-pip-version-check -e .
 if errorlevel 1 goto fail
 :verify
@@ -97,6 +99,8 @@ if errorlevel 1 (
   echo 正在补齐本版本所需的网页检测组件…
   where uv.exe >nul 2>nul
   if errorlevel 1 (
+    "%PY%" -I -B -X utf8 "amo\runtime_lock.py"
+    if errorlevel 1 goto fail
     "%PY%" -m pip install --disable-pip-version-check -e .
   ) else (
     uv sync --locked --no-dev --inexact --system-certs --python 3.12

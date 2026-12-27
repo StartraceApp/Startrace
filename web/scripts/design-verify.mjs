@@ -5,7 +5,7 @@ import { build } from "vite";
 
 // Every pass gets a new build and evidence directory. Never serve or replace
 // the dashboard used by the running monitor.
-const base = resolve("test-results-design");
+const base = resolve(process.env.DESIGN_OUTPUT || "test-results-design");
 mkdirSync(base, { recursive: true });
 const output = mkdtempSync(resolve(base, new Date().toISOString().replace(/[:.]/g, "-") + "-"));
 const dist = resolve(output, "dist");

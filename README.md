@@ -2,9 +2,11 @@
 
 星鉴把你选择的模型、请求型号、服务端回执和行为指纹放在一起，方便逐条核对 Codex 回复。仓库更名为 [Startrace](https://github.com/StartraceApp/Startrace) 后，原有的 AMO 命令、数据目录和端口保持不变。
 
-**首次使用 Windows 10/11 x64，推荐[下载离线一键安装包](https://github.com/StartraceApp/Startrace/releases/download/v0.3.10/Startrace-Offline-Windows-x64-v0.3.10.zip)**。完整解压后双击最外层的 **Start.cmd**。内含 Python、运行依赖、面板、扩展和 34 款模型的指纹库。安装无需联网。打开面板后按[快速开始](#windows-快速开始)完成授权。
+**首次使用 Windows 10/11 x64，推荐[下载离线一键安装包](https://github.com/StartraceApp/Startrace/releases/download/v0.3.11/Startrace-Offline-Windows-x64-v0.3.11.zip)**。完整解压后双击最外层的 **Start.cmd**。内含 Python、运行依赖、面板、扩展和 34 款模型的指纹库。安装无需联网。打开面板后按[快速开始](#windows-快速开始)完成授权。
 
 也可在[最新正式版](https://github.com/StartraceApp/Startrace/releases/latest)下载体积较小的标准包 `Startrace-Windows-v…zip`，首次安装联网获取依赖。GitHub 自动生成的 Source code 供开发使用。
+
+**已安装星鉴**请继续走应用内更新。v0.3.11 起，Windows x64 在线更新复用现有环境，下载标准包后只补齐新增或变化的运行依赖。断网机器可以在「数据与设置 → 外观与更新 → 应用更新 → 从本地 ZIP 更新」导入新版标准包或与当前版本配套的补丁，并核对发布页上的 SHA-256。首次离线安装包不可当作补丁。详见[离线更新与版本兼容](docs/updates.md#依赖变化与离线更新)。
 
 **已经安装 Windows 发行包**的用户可以直接打开 **数据与设置 → 外观与更新 → 应用更新 → 检查更新 → 更新并重启星鉴**。升级保留记录、设置和已有指纹库。升级后刷新已打开的面板。如果另装了浏览器扩展，在扩展管理页重新加载星鉴，再刷新目标标签页。源码目录和缺少发行清单的安装请看[更新与回滚](docs/updates.md)。
 

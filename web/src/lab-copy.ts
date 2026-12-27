@@ -119,8 +119,30 @@ export const labCopy = {
   需要手动安装: "Manual installation required",
   自动更新: "Automatic updates",
   自动检查更新: "Check for updates automatically",
-  "开启后每 12 小时检查 GitHub。新版通过验证后自动安装，仅重启星鉴。":
-    "Check GitHub every 12 hours. Automatically install verified updates and restart only Startrace.",
+  "开启后每 12 小时检查 GitHub。在线更新只补齐有变化的依赖，验证后自动安装，仅重启星鉴。":
+    "Check GitHub every 12 hours. Online updates fetch only changed dependencies, install after verification and restart only Startrace.",
+  "从本地 ZIP 更新": "Update from a local ZIP",
+  "可选新版标准包或含所需依赖的补丁包，最大 256 MB。":
+    "Choose a newer standard package or a patch with the required dependencies, up to 256 MB.",
+  "选择 ZIP": "Choose ZIP",
+  尚未选择文件: "No file selected",
+  "从官方发布页复制此 ZIP 对应的 SHA-256":
+    "Paste the SHA-256 for this ZIP from the official release page",
+  "64 位十六进制字符": "64 hexadecimal characters",
+  "我已核对官方发布页上的文件名和 SHA-256。":
+    "I checked the file name and SHA-256 on the official release page.",
+  "校验、安装并重启星鉴": "Verify, install and restart Startrace",
+  "正在核验离线包…": "Verifying local package…",
+  "请选择非空的 ZIP 文件。": "Choose a non-empty ZIP file.",
+  "SHA-256 应为 64 位十六进制字符。": "SHA-256 must contain 64 hexadecimal characters.",
+  "无法读取更新包。请选择有效的 ZIP，并检查 SHA-256 格式。":
+    "Could not read the update. Choose a valid ZIP and check the SHA-256 format.",
+  "当前安装无法使用此包。请检查是否正在更新，并核对版本和安装环境。":
+    "This package cannot be installed now. Check for an update in progress and verify the version and installation requirements.",
+  "ZIP 超过 256 MB，请选择较小的更新包。":
+    "The ZIP exceeds 256 MB. Choose a smaller package.",
+  "校验失败。请核对 ZIP 和官方 SHA-256，或改用匹配的标准包。":
+    "Verification failed. Check the ZIP and the official SHA-256, or use the matching standard package.",
   "源码目录已保护。启用后每 12 小时检查 GitHub 并提醒，不覆盖本地修改。":
     "Source directory protected. Check GitHub every 12 hours and notify me. Local edits stay intact.",
   "私有仓库需使用已获授权的 GitHub CLI。":

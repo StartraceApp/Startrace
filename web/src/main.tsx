@@ -319,7 +319,8 @@ async function request(
 ) {
   // A timeout does not cancel work already accepted by the local service.
   // Never resubmit on the user's behalf. Allow extra time for Windows setup.
-  const wait = path.startsWith("setup/") && method !== "GET" ? 180_000
+  const upload = body instanceof File;
+  const wait = upload || (path.startsWith("setup/") && method !== "GET") ? 180_000
     : method !== "GET" || path.startsWith("export/") ? 120_000 : 35_000;
   const timeout = AbortSignal.timeout(wait);
   const response = await fetch("/api/" + path, {
@@ -328,9 +329,9 @@ async function request(
     redirect: "error",
     headers: {
       Authorization: "Bearer " + token,
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(body ? { "Content-Type": upload ? "application/octet-stream" : "application/json" } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: upload ? body : body ? JSON.stringify(body) : undefined,
   }).catch((error) => {
     if (error?.name === "AbortError") throw error;
     throw new Error(method === "GET"

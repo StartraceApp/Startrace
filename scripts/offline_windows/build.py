@@ -10,11 +10,11 @@ import hashlib
 import json
 import re
 import tarfile
-import tomllib
 import zipfile
 from pathlib import Path
 
 from amo import update_package
+from amo.runtime_lock import windows_wheels
 
 HERE = Path(__file__).resolve().parent
 PYTHON = "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da"
@@ -40,14 +40,13 @@ def crlf(file):
     return (HERE / file).read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
 
 
-def add_wheels(write, inputs, sources, lock):
-    approved = {
-        (p["name"], p["version"], w["size"], w["hash"])
-        for p in tomllib.loads(lock.decode())["package"]
-        for w in p.get("wheels", [])
-    }
+def add_wheels(write, inputs, sources, app):
+    approved = windows_wheels(app["uv.lock"], app["pyproject.toml"])
     order = [item["purpose"] for item in sources]
-    check(order == ["runtime"] * 38 + ["build"], "review the Windows dependency set")
+    check(
+        order == ["runtime"] * len(approved) + ["build"],
+        "review the Windows dependency set",
+    )
     pins = []
     for role in ("runtime", "build"):
         notice = f"THIRD-PARTY-NOTICES-{role}.txt"
@@ -61,7 +60,12 @@ def add_wheels(write, inputs, sources, lock):
             sha = digest(data)
             check(sha == item["sha256"] and len(data) == item["size"], wheel)
             if role == "runtime":
-                check((name, version, len(data), "sha256:" + sha) in approved, wheel)
+                pin = approved.pop(name)
+                check(
+                    (version, wheel, len(data), sha)
+                    == (pin.version, pin.filename, pin.size, pin.sha256),
+                    wheel,
+                )
             else:
                 check(name == "setuptools" and sha == SETUPTOOLS, wheel)
             pins.append(f"{name}=={version} --hash=sha256:{sha}\n")
@@ -119,7 +123,7 @@ def build(standard, sha256, runtime, inputs, output):
                     member.isfile() and member.name.startswith("python/"), member.name
                 )
                 write("offline/" + member.name, bundle.extractfile(member).read())
-        add_wheels(write, inputs, sources["wheels"], app["uv.lock"])
+        add_wheels(write, inputs, sources["wheels"], app)
         write("offline/sources.json", encode(sources))
         write("offline/files.json", encode(files))
     with zipfile.ZipFile(target) as archive:
