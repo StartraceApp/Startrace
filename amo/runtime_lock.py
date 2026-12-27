@@ -62,7 +62,8 @@ def _packaging():
             bundle = Path(ensurepip.__file__).parent / "_bundled"
             wheels = list(bundle.glob("pip-*.whl"))
             _check(len(wheels) == 1, "missing bundled packaging")
-            prefix = "amo._runtime_packaging"
+            # Install-AMO.cmd runs this file with -I before amo is importable.
+            prefix = "_startrace_runtime_packaging"
             private = ModuleType(prefix)
             private.__path__ = [str(wheels[0] / "pip/_vendor/packaging")]
             sys.modules.setdefault(prefix, private)

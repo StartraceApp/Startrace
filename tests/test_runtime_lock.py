@@ -1,6 +1,7 @@
 """Offline runtime lock selection and verification, without fetching packages."""
 
 import importlib.metadata
+import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -87,6 +88,53 @@ def installed():
         "helper": Installed("helper", "3.0", "Requires-Dist: server>=2"),
         "unrelated": Installed("unrelated", "1", "Requires-Dist: absent"),
     }
+
+
+def test_fresh_pip_bootstrap_without_amo_or_site_packages():
+    """Execute the installer entry point and intercept pip before it can download."""
+    script = """
+import importlib.util, platform, runpy, subprocess, sys, sysconfig
+from pathlib import Path
+
+assert importlib.util.find_spec('amo') is None
+assert importlib.util.find_spec('packaging') is None
+before = sys.path[:]
+# Populate the stdlib's platform cache before intercepting the pip invocation.
+platform.uname()
+def capture(args, *, cwd, check):
+    assert check and args[:4] == [sys.executable, '-m', 'pip', 'install']
+    assert '--require-hashes' in args and '--no-deps' in args
+    assert '--only-binary=:all:' in args and args[-2] == '-r'
+    print(Path(args[-1]).read_text(encoding='ascii'), end='')
+
+subprocess.run = capture
+sysconfig.get_platform = lambda: 'win-amd64'
+runpy.run_path(sys.argv[1], run_name='__main__')
+assert before == sys.path and 'amo' not in sys.modules
+"""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-B",
+            "-S",
+            "-X",
+            "utf8",
+            "-c",
+            script,
+            ROOT / "amo/runtime_lock.py",
+        ],
+        capture_output=True,
+        encoding="utf8",
+        timeout=30,
+        check=True,
+    )
+    expected = runtime.windows_wheels(
+        (ROOT / "uv.lock").read_bytes(), (ROOT / "pyproject.toml").read_bytes()
+    )
+    assert result.stdout.splitlines() == [
+        f"{w.name}=={w.version} --hash=sha256:{w.sha256}" for w in expected.values()
+    ]
 
 
 def test_real_project_and_fallback(monkeypatch):
