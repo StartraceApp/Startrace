@@ -6,7 +6,7 @@
 
 采用 [Fluent 2 Web](https://fluent2.microsoft.design/layout) 的布局、邻近关系、对齐与响应方式。主要用户在 Windows 上长时间阅读中英文数据，常切换浅深主题、并排窗口或用手机核对。现有 React、TypeScript、Vite、原生 CSS 和 ECharts 已能实现。保留[品牌规范](web/brand-spec.md)、轨道图形、暖白赭橙和炭灰杏橙，扩展弹窗共用同一份变量。以下标为星鉴的选择是本项目约定。
 
-开始前读本页、[变量源](web/src/tokens.css)和[前端 Skill](.agents/skills/startrace-frontend-design/SKILL.md)。所有页面、弹窗、空态及加载态都须遵守。改动后完成文末的实际渲染与复核。
+开始前读本页和[变量源](web/src/tokens.css)。所有页面、弹窗、空态及加载态都须遵守。改动后完成文末的实际渲染与复核。
 
 ## 栅格和响应
 

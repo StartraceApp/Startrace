@@ -3,7 +3,7 @@ r"""Build the Windows source release with the project's Python 3.12.
     .venv\Scripts\python.exe -I -B scripts\package_observatory.py --check
     .venv\Scripts\python.exe -I -B scripts\package_observatory.py
 
-No checkout enumeration, live profile access, package downloads or service startup.
+Only listed files are packaged. No live profile access, downloads or service startup.
 """
 
 import argparse
@@ -195,6 +195,31 @@ def read(name, budget, pinned=None):
     return text.encode("utf-8")
 
 
+def check_public_paths(paths):
+    """Check tracked names and the final allowlist independently."""
+    reserved = {
+        "agents.md", "skill.md", "claude.md", "handoff.md", "acceptance.md",
+        "research.md", "open-set-next.md", ".env", "id_rsa", "id_ed25519",
+    }
+    for path in paths:
+        parts = path.replace("\\", "/").casefold().split("/")
+        name = parts[-1]
+        if (
+            name in reserved
+            or {".agents", ".codex", ".claude", "output"} & set(parts)
+            or (name.startswith(".env.") and name != ".env.example")
+            or name.endswith((".key", ".pfx", ".log", ".sqlite", ".sqlite3"))
+            or re.search(r"(^|[-_.])handoff([-_.]|$)|交接", name)
+        ):
+            raise ValueError(f"Private file blocked: {path}")
+
+
+def check_index():
+    if (ROOT / ".git").exists():
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+        check_public_paths(os.fsdecode(tracked).split("\0"))
+
+
 def collect():
     pending = {
         (Path(folder) / f).as_posix()
@@ -231,6 +256,7 @@ def collect():
             pending.update(
                 "web/dist/assets/" + part.decode() for part in CHUNK.findall(data)
             )
+    check_public_paths(files)
     if missing:
         raise ValueError("Missing release inputs: " + ", ".join(sorted(missing)))
     if {p.name for p in (ROOT / "amo/gray_packs").glob("*.json")} != set(
@@ -418,6 +444,7 @@ def main():
         help="Validate inputs and smoke-test without publishing an archive",
     )
     args = parser.parse_args()
+    check_index()
     files = collect()
     OUT.mkdir(parents=True, exist_ok=True)
     if OUT.resolve() != OUT:

@@ -23,4 +23,7 @@ test-results-*/
 /docs/acceptance.md
 /docs/research.md
 /docs/open-set-next.md
+/.agents/
+/.codex/
+/.claude/
 

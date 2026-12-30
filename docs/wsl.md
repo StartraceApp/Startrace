@@ -3,7 +3,7 @@
 从 Ubuntu 终端进入项目目录。此处的脚本复用已构建的网页和扩展。当前电脑可直接使用已安装的 Linux 环境。若 Windows 服务已在使用 18765，单独启动 WSL 测试实例时先选择另一个空闲端口，例如在下述命令之前执行 export AMO_PORT=28765。
 
 ~~~bash
-cd /mnt/c/Users/admin/Projects/AI-Model-Observatory
+cd ./Startrace
 bash amo.sh doctor
 bash amo.sh start
 bash amo.sh pair

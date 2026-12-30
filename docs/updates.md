@@ -18,7 +18,7 @@
 
 ## 依赖变化与离线更新
 
-v0.3.11 是过渡版。请先用旧版的「检查更新」升级到这一版。v0.3.10 及更早版本还没有本地导入功能，跳过过渡版后遇到依赖变化可能需要从 [v0.3.11 发布页](https://github.com/StartraceApp/Startrace/releases/tag/v0.3.11)单独安装到新目录。不要把 ZIP 直接覆盖到旧目录。
+v0.3.12 沿用 v0.3.11 的运行依赖。v0.3.10 及更早版本还没有本地导入功能，请先用「检查更新」升级。如遇依赖不兼容，可从 [v0.3.12 发布页](https://github.com/StartraceApp/Startrace/releases/tag/v0.3.12)下载离线一键安装包，解压到新目录。不要把 ZIP 直接覆盖到旧目录。
 
 Windows x64 的标准版和离线版使用相同的更新器。每次在线更新都先下载新版标准包。只要 Python 3.12 环境兼容，更新器会比较两个版本锁定的 Windows 运行依赖，包括间接依赖。它只向 `files.pythonhosted.org` 请求新增或摘要改变的 wheel，核对文件名、大小和 SHA-256，在临时目录准备并检查依赖后才停止服务。移除旧依赖不需要下载。遇到本地改动、文件冲突、未受支持的 Python 或安装配置变化、缺少兼容 wheel、共享包路径或数据库迁移时，保留旧安装并提示手动处理。
 
@@ -56,12 +56,14 @@ Windows x64 的标准版和离线版使用相同的更新器。每次在线更�
 
 离线包单独命名为 `Startrace-Offline-Windows-x64-v版本.zip`。解压后双击最外层 **Start.cmd**。首次启动会在 `app/.venv` 内离线安装依赖并初始化预置库，以后复用该环境。`app` 中的发行清单和程序来自同版本标准包。应用内更新只选 `Startrace-Windows-v版本.zip`。已装用户无需另下离线包，也不要覆盖旧目录。
 
-维护者可用项目的 Python 3.12 环境运行 `scripts/offline_windows/build.py`。重建 v0.3.10 时，先核对标准包和离线包在 GitHub 发行页的 SHA-256，把已验证离线包解压到 `inputs`。另备 [Astral 的 CPython 3.12.16 Windows x64 运行时](https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz)，保留原始 tar.gz。脚本会核对运行时及轮子的摘要。
+维护者可用项目的 Python 3.12 环境运行 `scripts/offline_windows/build.py`。先核对标准包和离线包在 GitHub 发行页的 SHA-256，把已验证离线包解压到 `inputs`。另备 [Astral 的 CPython 3.12.16 Windows x64 运行时](https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz)，保留原始 tar.gz。脚本会核对运行时及轮子的摘要。
 
 ~~~powershell
-.\.venv\Scripts\python.exe -I -B scripts\offline_windows\build.py `
-  --standard .\Startrace-Windows-v0.3.10.zip `
-  --sha256 63a1361811410173f04b6aee5ed8febc834b827cfa07dd2cf0d41e2560e58071 `
+$standard = ".\Startrace-Windows-v0.3.12.zip"
+$expected = (Get-Content -LiteralPath "$standard.sha256" -Raw).Split(" ")[0]
+.\.venv\Scripts\python.exe -B -m scripts.offline_windows.build `
+  --standard $standard `
+  --sha256 $expected `
   --runtime .\cpython-3.12.16+20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz `
   --inputs .\inputs\Startrace\offline --output .\output\offline
 ~~~
