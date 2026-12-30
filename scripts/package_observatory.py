@@ -72,11 +72,11 @@ FILES = {
         003_rollout_notifications.sql 004_weekly_comparison.sql 005_monitor_alerts.sql""",
     "scripts": "windows-autostart.ps1 package_patch.py",
     "scripts/wsl": "autostart.py bootstrap.py install.sh",
-    "docs": """acceptance.md background-monitor.md codex-history.md codex-hook.md
+    "docs": """background-monitor.md codex-history.md codex-hook.md
         codex-rollouts.md codex-study.md codex-tests.md diagnostics.md drift.md
-        fingerprint-library.md handoff.md live-check.md ml.md observed-codex.md gray-lab.md updates.md
+        fingerprint-library.md live-check.md ml.md observed-codex.md gray-lab.md updates.md
         dubias.md probes.md trajectory-evidence.md multiturn.md reader.md
-        open-set-next.md privacy.md reply-reporting.md research.md rollout-behavior.md
+        privacy.md reply-reporting.md rollout-behavior.md
         rollout-fields.md routing.md windows-monitor.md wsl.md""",
     "web": "index.html package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json",
     "web/src": """codex-monitor.css codex-monitor.tsx codex-rollouts.tsx connection.tsx model-inventory.tsx model-inventory.css

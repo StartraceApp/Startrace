@@ -16,3 +16,11 @@ test-results/
 test-results-*/
 *.tsbuildinfo
 
+# Local developer instructions and internal notes
+/output/
+/AGENTS.md
+/docs/handoff.md
+/docs/acceptance.md
+/docs/research.md
+/docs/open-set-next.md
+

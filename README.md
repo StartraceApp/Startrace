@@ -62,7 +62,7 @@ Windows 用户请先看[快速开始](#windows-快速开始)。监控、提醒�
 
 ## 连接数据
 
-Windows 可双击 **Check-ChatGPT.cmd** 做一次限时现场核查，或双击 **Import-ChatGPT.cmd** 预览并导入官方导出 ZIP。两者均不会发送模型请求。面板「指纹分析」可查看全库覆盖和最近 24 小时在线字段。详见[网页验收](docs/live-check.md)、[指纹库与样本来源](docs/fingerprint-library.md)、[新增开放集试验](docs/open-set-next.md)和[持续路由检测](docs/routing.md)。
+Windows 可双击 **Check-ChatGPT.cmd** 做一次限时现场核查，或双击 **Import-ChatGPT.cmd** 预览并导入官方导出 ZIP。两者均不会发送模型请求。面板「指纹分析」可查看全库覆盖和最近 24 小时在线字段。详见[网页验收](docs/live-check.md)、[指纹库与样本来源](docs/fingerprint-library.md)和[持续路由检测](docs/routing.md)。
 
 1. **Codex** 可用观察器，或用下方命令点选已有会话。配置名称只表示客户端配置，存在明确路由报告时另行记录。
 2. **ChatGPT 离线** 可选官方导出中的 conversations.json，或逐行符合事件协议的 JSONL。离线数据缺失的流式时间保持未知。
@@ -108,10 +108,7 @@ pnpm --dir extension test
 
 ## 文档与证据
 
-- [项目验收与未验证事项](docs/acceptance.md)
-- [研究来源、实现核查与许可](docs/research.md)
 - [训练、评估和复现实验](docs/ml.md)
 - [变化检测及误报校准](docs/drift.md)
 - [隐私、权限与删除](docs/privacy.md)
 - [双浏览器验证](experiments/browser/README.md)
-- [后续开发交接](docs/handoff.md)
